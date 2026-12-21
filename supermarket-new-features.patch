@@ -1,0 +1,2497 @@
+diff --git a/README.md b/README.md
+index f7cc4c8..900688e 100644
+--- a/README.md
++++ b/README.md
+@@ -62,7 +62,7 @@ Movement is relative to the camera yaw (W always goes where you look). Movement
+    - **💲 Pricing** — set each product's shelf price (±$0.10, reset). You cannot sell below the current wholesale cost; the margin and margin % are shown.
+    - **📜 Licenses** — unlock new product lines.
+    - **🔨 Build / Furniture** — the in-game build bar (**B**) places shelves ($150), refrigerators ($280) and freezers ($360) anywhere on the unlocked floor, with a product picker for shelf stock. The store starts with 12 shelf spots; each expansion adds a room, a doorway and 4 more spots (levels 1–7, 36 spots total).
+-   - **👥 Staff** — hire a restocker and/or cashier (wages charged daily).
++   - **👥 Staff & security** — hire a restocker, cashier and/or **security guard** (wages charged daily) or buy one-off **security cameras**.
+    - **🎨 Customize** — rename the 3D store sign.
+    - **📊 Analytics** — lifetime totals, average net profit, best day, satisfaction rate and a last-7-days profit chart.
+    - **🏆 Achievements** — seven persistent milestones with unlock status.
+@@ -74,6 +74,16 @@ Movement is relative to the camera yaw (W always goes where you look). Movement
+ - **Daily objective (🎯)** — one rotating goal per day (serve N happy customers / earn $N / recycle N boxes). Completing it pays a bonus at closing; progress is shown in the terminal's Pricing tab and the daily report.
+ - **Analytics (📊)** — each closed day is stored in `state.history` (last 60 days); the terminal shows lifetime totals, average net, best day, satisfaction rate and a 7-day profit chart. Today's runtime stats are included in the dashboard before closing.
+ - **Achievements (🏆)** — seven persistent milestones (first day, $1,000 cash, 5 stars, 50 happy customers, 20 recycled boxes, 4 licenses, flawless day). They unlock at day close, during autosave, or when an old save is loaded; new unlocks appear as a toast and in the daily report.
++- **Shopping lists** — every shopper arrives with a list and looks for each item in turn. Anything not on a shelf is logged as _missed demand_; the Pricing tab shows today's missed products live and the daily report lists the most requested items that were out of stock. A shopper who finds nothing on their list leaves angry.
++- **Shoplifters** — from day 1 a few percent of shoppers (rising each day, capped at 14%) skip the till and run for the door with their basket. Run into them to stop them (+$15 bounty, goods go back on the shelf); one that escapes costs reputation and is reported as stolen value. A **guard** cuts the number of thieves by 60% and stops 85% of those who still try; **cameras** cut it by 30% and flash a warning the moment a thief picks something up.
++- **Loyalty & regulars** — happy shoppers raise a 0–100 loyalty score, angry ones and thieves lower it. Higher loyalty brings more foot traffic (up to +40%) and makes some arrivals _regulars_ who shop with a longer list. Tiers: New store, Regulars, Fans, Local legend.
++- **Speech bubbles** — shoppers show short bubbles when they cannot find something, wait too long, leave happy or angry, come back as regulars, or get caught shoplifting.
++- **Spills & janitor** — shoppers occasionally drop something. Walk up to a puddle and press E to clean it. Spills left for more than 20 seconds slowly lower reputation (capped at −0.4 per day) and trigger a sticky-floor review. A **janitor** ($90/day) cleans the oldest spill every 6 seconds.
++- **Decor appeal** — lamp, rug and painting join the plant, bench and sign in the build bar. Each type counts up to 3 times, for at most 10 appeal points, and every point adds 2% foot traffic.
++- **Back room** — build up to three **Storage Zone** fixtures (60 units each). In the Supply tab, store loose boxes in the back room and refill empty shelves from it in one click.
++- **Wholesale run** — in the Supply tab, send the van for up to 6 boxes at 30% off plus a small trip fee. The trip takes about 40 seconds and the van may break down and arrive late. It is an automatic errand, not a drivable car.
++- **Farm** — a one-time $600 purchase gives 2 free boxes of milk, eggs or apples every morning for $30/day upkeep.
++- **Three daily goals** — the rotating objective plus two smaller side goals (happy customers, sales, recycling or tips). Side goals pay half as much; all three are shown in the Pricing tab and in the daily report.
+ - **Customer reviews** — the daily report ends with up to three reviews generated from the day's queues, empty shelves, prices and tips.
+ - **Customer types, preferences & patience** — quick stops (1–2 items), family runs (3–6) and weekly shops (5–8) each have their own queue patience. Shoppers prefer a product category and browse those shelves first; finding it earns a tip at checkout. Price-sensitive types skip shelves priced above their tolerance, so raising prices costs sales.
+ - **Operating costs** — rent ($80/day) plus utilities per refrigerator ($6/day) are deducted at closing.
+@@ -194,6 +204,14 @@ npm run test:e2e       # Playwright (شغّل npx playwright install chromium م
+ - **التحليلات (📊)** — يُخزَّن كل يوم مغلق في `state.history` (آخر 60 يومًا)؛ وتعرض الطرفية الإجماليات التراكمية ومتوسط الصافي وأفضل يوم ونسبة الرضا ومخطط أرباح 7 أيام. وتُضمَّن إحصاءات اليوم الجارية في اللوحة قبل الإغلاق.
+ - **الإنجازات (🏆)** — سبعة إنجازات دائمة (أول يوم، 1,000$ نقدًا، 5 نجوم، 50 عميلًا سعيدًا، 20 صندوقًا معاد تدويره، 4 تراخيص، يوم بلا أخطاء). تُفتح عند إغلاق اليوم أو أثناء الحفظ التلقائي أو عند تحميل حفظ قديم؛ وتظهر الإنجازات الجديدة كإشعار وفي التقرير اليومي.
+ - **مراجعات العملاء** — ينتهي التقرير اليومي بما يصل إلى ثلاث مراجعات مولّدة من طوابير اليوم والرفوف الفارغة والأسعار والبقشيش.
++- **قوائم التسوق والمتسللون** — لكل متسوق قائمة مشتريات؛ وما لا يجده يُسجَّل كطلب فائت. يهرب بعض المتسوقين بسلتهم دون دفع: اركض إليهم لإيقافهم (+15$)، أو وظّف **حارسًا** وركّب **كاميرات** لتقليلهم.
++- **الولاء والزبائن الدائمون** — العملاء السعداء يرفعون نقاط الولاء (0–100) والغاضبون والمتسللون يخفضونها؛ والولاء الأعلى يجلب زوارًا أكثر (حتى +40%) وزبائن دائمين بقوائم أطول.
++- **فقاعات الكلام** — تظهر فقاعات قصيرة فوق العملاء عند غياب منتج أو طول الانتظار أو الرضا أو الغضب أو العودة أو الإمساك بسارق.
++- **الانسكابات وعامل النظافة** — يُسقط المتسوقون أحيانًا شيئًا؛ اقترب من البقعة واضغط E لتنظيفها. البقع التي تبقى أكثر من 20 ثانية تخفض السمعة قليلًا (بحد أقصى 0.4 يوميًا). **عامل النظافة** (90$ يوميًا) ينظف أقدم بقعة كل 6 ثوانٍ.
++- **جاذبية الديكور** — أضيفت المصباح والسجادة واللوحة إلى شريط البناء؛ كل نوع يُحتسب حتى 3 مرات وبحد أقصى 10 نقاط، وكل نقطة تزيد الزوار 2%.
++- **المخزن الخلفي** — ابنِ حتى ثلاث **مناطق تخزين** (60 وحدة لكل منها). من تبويب الإمداد خزّن الصناديق السائبة وأعد تعبئة الرفوف منه.
++- **رحلة الجملة** — من تبويب الإمداد أرسل الشاحنة لإحضار حتى 6 صناديق بخصم 30% مع رسوم رحلة صغيرة. تستغرق نحو 40 ثانية وقد تتعطل فتتأخر. مهمة تلقائية وليست سيارة تقودها.
++- **المزرعة** — شراء لمرة واحدة بـ600$ يمنحك صندوقين مجانيين من الحليب أو البيض أو التفاح كل صباح مقابل 30$ يوميًا.
+ - **أنواع العملاء وتفضيلاتهم وصبرهم** — مرتاح سريع (1–2 منتجًا)، وتسوق عائلي (3–6)، وتسوق أسبوعي (5–8)، ولكل نوع صبر مختلف في طابور الدفع. يفضّل المتسوق فئة منتجات ويبدأ بها؛ ووجودها يمنحه بقشيشًا عند الدفع. ويتخطى النوع الحساس للسعر الرفوف التي يتجاوز سعرها حدّه، فرفع الأسعار يكلّفك مبيعات.
+ - **تكاليف التشغيل** — الإيجار (80$ يوميًا) إضافة إلى مرافق كل ثلاجة (6$ يوميًا) تُخصم عند الإغلاق.
+ - **التسعير الديناميكي** — تتحرك أسعار الجملة يوميًا؛ وسعر الرف مستقل ومقيّد بين التكلفة و4 أضعاف هامش الربح الافتراضي.
+diff --git a/index.html b/index.html
+index afaecdb..7568669 100644
+--- a/index.html
++++ b/index.html
+@@ -139,6 +139,7 @@
+           <div class="tab" data-tab="licenses">📜 Licenses</div>
+           <div class="tab" data-tab="build">🔨 Build / Furniture</div>
+           <div class="tab" data-tab="staff">👥 Staff</div>
++          <div class="tab" data-tab="supply">🚚 Supply</div>
+           <div class="tab" data-tab="custom">🎨 Customize</div>
+           <div class="tab" data-tab="analytics">📊 Analytics</div>
+           <div class="tab" data-tab="achievements">🏆 Achievements</div>
+diff --git a/src/core/Game.js b/src/core/Game.js
+index a6626eb..24437ca 100644
+--- a/src/core/Game.js
++++ b/src/core/Game.js
+@@ -4,6 +4,8 @@ import {
+   DAY_SECONDS,
+   PRODUCTS,
+   WAGE_RESTOCKER,
++  WAGE_GUARD,
++  WAGE_JANITOR,
+   WAGE_CASHIER
+ } from '../data/products.js';
+ import { clamp, rounded } from '../utils/math.js';
+@@ -35,6 +37,13 @@ import { spawnDelivery } from '../systems/DeliverySystem.js';
+ import { fluctuatePrices, wages, operatingCost } from '../systems/EconomySystem.js';
+ import { spawnRate } from '../systems/Reputation.js';
+ import { evaluateObjective } from '../systems/Objectives.js';
++import { topMissed } from '../systems/Demand.js';
++import { updateSpills, closeDayCleaning, dirtPenalty } from '../systems/Cleaning.js';
++import { updateTrip } from '../systems/Wholesale.js';
++import { deliverFarmProduce } from '../systems/Farm.js';
++import { loyaltyValue, loyaltyTier } from '../systems/Loyalty.js';
++import { decorPoints } from '../systems/Decor.js';
++import { disposeObject3D } from '../utils/dispose.js';
+ import { dayRecord } from '../systems/Analytics.js';
+ import { checkAchievements } from '../systems/Achievements.js';
+ import { customerReviews } from '../systems/Reviews.js';
+@@ -95,10 +104,18 @@ export default class Game {
+         walkouts: 0,
+         queueWalkouts: 0,
+         emptyShelf: 0,
++        stolen: 0,
++        cleaned: 0,
++        dirtySeconds: 0,
++        thefts: 0,
++        caught: 0,
++        bounty: 0,
++        missed: {},
+         priceRejections: {},
+         sales: {}
+       },
+       shelves: [],
++      spills: [],
+       fixtures: [],
+       boxes: [],
+       customers: [],
+@@ -276,6 +293,8 @@ export default class Game {
+     updateOnlineOrders(this);
+     updateCustomers(this, dt);
+     updateStaff(this, dt);
++    updateSpills(this, dt);
++    updateTrip(this, dt);
+     this.interactTimer -= dt;
+     if (this.interactTimer <= 0) {
+       this.interactTimer = 0.12;
+@@ -426,6 +445,37 @@ export default class Game {
+     location.reload();
+   }
+ 
++  addSpillVisual(spill) {
++    const group = new THREE.Group();
++    const puddle = new THREE.Mesh(
++      new THREE.CircleGeometry(0.55, 16),
++      new THREE.MeshBasicMaterial({ color: 0x3f8fd6, transparent: true, opacity: 0.75 })
++    );
++    puddle.rotation.x = -Math.PI / 2;
++    puddle.position.y = 0.03;
++    group.add(puddle);
++    // Invisible taller target so the interaction ray can hit it easily.
++    const hit = new THREE.Mesh(
++      new THREE.CylinderGeometry(0.6, 0.6, 0.9, 8),
++      new THREE.MeshBasicMaterial({ visible: false })
++    );
++    hit.position.y = 0.45;
++    group.add(hit);
++    group.position.set(spill.x, 0, spill.z);
++    group.userData.interact = { type: 'spill', prompt: 'Clean the spill' };
++    this.scene.add(group);
++    this.world.interactables.push(group);
++    spill.group = group;
++  }
++
++  removeSpillVisual(spill) {
++    if (!spill.group) return;
++    this.scene.remove(spill.group);
++    this.world.interactables = this.world.interactables.filter((o) => o !== spill.group);
++    disposeObject3D(spill.group);
++    spill.group = null;
++  }
++
+   closeStore() {
+     if (this.mode === 'summary') return;
+     this.setMode('summary');
+@@ -434,8 +484,10 @@ export default class Game {
+     const upkeep = operatingCost(this);
+     const st = this.runtime.stats;
+     closeOnlineDay(this);
+-    const { obj, progress, met, bonus } = evaluateObjective(this);
++    const dirtLost = dirtPenalty(st);
++    const { obj, progress, met, bonus, extras } = evaluateObjective(this);
+     this.state.cash = rounded(this.state.cash - wage - upkeep + bonus);
++    closeDayCleaning(this);
+     const net = rounded(st.revenue + st.recycle + bonus - st.stockCost - wage - upkeep);
+     const record = dayRecord(this.state, st, { net });
+     const reviews = customerReviews(record);
+@@ -446,6 +498,8 @@ export default class Game {
+     const earned = checkAchievements(this.state, null, record);
+     if (this.state.cash < WAGE_RESTOCKER) this.state.staff.restocker = false;
+     if (this.state.cash < WAGE_CASHIER) this.state.staff.cashier = false;
++    if (this.state.cash < WAGE_GUARD) this.state.staff.guard = false;
++    if (this.state.cash < WAGE_JANITOR) this.state.staff.janitor = false;
+     this.ui.summary.render({
+       day: this.state.day,
+       revenue: st.revenue,
+@@ -455,6 +509,20 @@ export default class Game {
+       recycle: st.recycle,
+       bonus,
+       objective: { text: obj.text, progress, target: obj.target, met },
++      extraObjectives: extras.map((x) => ({
++        text: x.obj.text,
++        progress: x.progress,
++        target: x.obj.target,
++        met: x.met
++      })),
++      loyalty: { value: loyaltyValue(this.state), tier: loyaltyTier(loyaltyValue(this.state)) },
++      decor: decorPoints(this.state),
++      cleaned: st.cleaned || 0,
++      dirtLost,
++      stolen: st.stolen || 0,
++      caught: st.caught || 0,
++      bounty: st.bounty || 0,
++      missed: topMissed(st),
+       net,
+       happy: st.happy,
+       angry: st.angry,
+@@ -483,6 +551,13 @@ export default class Game {
+       walkouts: 0,
+       queueWalkouts: 0,
+       emptyShelf: 0,
++      stolen: 0,
++      cleaned: 0,
++      dirtySeconds: 0,
++      thefts: 0,
++      caught: 0,
++      bounty: 0,
++      missed: {},
+       priceRejections: {},
+       sales: {}
+     };
+@@ -492,6 +567,7 @@ export default class Game {
+     ensureOnlineDay(this);
+     this.startPlaying();
+     spawnDelivery(this);
++    deliverFarmProduce(this);
+     this.ui.updateHUD();
+     this.save(false, true);
+     this.ui.toast(`Day ${this.state.day} begins — new prices & delivery!`);
+diff --git a/src/core/SaveSystem.js b/src/core/SaveSystem.js
+index b31a04e..8d115aa 100644
+--- a/src/core/SaveSystem.js
++++ b/src/core/SaveSystem.js
+@@ -9,7 +9,8 @@ import {
+   DAY_SECONDS,
+   sellPrice,
+   REPUTATION_START,
+-  REPUTATION_MAX
++  REPUTATION_MAX,
++  WHOLESALE_MAX_BOXES
+ } from '../data/products.js';
+ import {
+   BUILD_CATALOG,
+@@ -70,7 +71,13 @@ export function defaultState() {
+       activities: { bakery: 0, cafe: 0, pharmacy: 0, clothing: 0, electronics: 0 }
+     },
+     onlineOrders: emptyOnlineOrders(),
+-    staff: { restocker: false, cashier: false },
++    staff: { restocker: false, cashier: false, guard: false, janitor: false },
++    cameras: false,
++    loyalty: 0,
++    backroom: {},
++    farm: false,
++    farmDay: 0,
++    trip: null,
+     sensitivity: 0.0008,
+     volume: 0.8,
+     graphics: 'high',
+@@ -120,6 +127,12 @@ function safeHistory(saved) {
+         queueWalkouts: Math.floor(safeNumber(r.queueWalkouts, 0, 0, 1e9)),
+         emptyShelf: Math.floor(safeNumber(r.emptyShelf, 0, 0, 1e9)),
+         overpriced: Math.floor(safeNumber(r.overpriced, 0, 0, 1e9)),
++        thefts: Math.floor(safeNumber(r.thefts, 0, 0, 1e9)),
++        dirty: Math.floor(safeNumber(r.dirty, 0, 0, 1e9)),
++        cleaned: Math.floor(safeNumber(r.cleaned, 0, 0, 1e9)),
++        caught: Math.floor(safeNumber(r.caught, 0, 0, 1e9)),
++        stolen: safeNumber(r.stolen, 0, 0, 1e12),
++        missedItems: Math.floor(safeNumber(r.missedItems, 0, 0, 1e9)),
+         sales: snapshotSales(r.sales)
+       };
+       if (Number.isFinite(r.net)) row.net = rounded(safeNumber(r.net, 0, -1e15, 1e15));
+@@ -321,8 +334,29 @@ export function migrate(data) {
+   m.history = safeHistory(data.history);
+   m.staff = {
+     restocker: !!(data.staff && data.staff.restocker),
+-    cashier: !!(data.staff && data.staff.cashier)
++    cashier: !!(data.staff && data.staff.cashier),
++    guard: !!(data.staff && data.staff.guard),
++    janitor: !!(data.staff && data.staff.janitor)
+   };
++  m.cameras = !!data.cameras;
++  m.loyalty = safeNumber(data.loyalty, 0, 0, 100);
++  m.farm = !!data.farm;
++  m.farmDay = Math.floor(safeNumber(data.farmDay, 0, 0, 1e9));
++  m.backroom = {};
++  for (const [pid, qty] of Object.entries(data.backroom || {})) {
++    const n = Math.floor(safeNumber(qty, 0, 0, 100000));
++    if (PRODUCTS[pid] && n > 0) m.backroom[pid] = n;
++  }
++  const trip = data.trip;
++  m.trip =
++    trip && PRODUCTS[trip.pid] && Number(trip.boxes) >= 1
++      ? {
++          pid: trip.pid,
++          boxes: Math.min(WHOLESALE_MAX_BOXES, Math.floor(Number(trip.boxes))),
++          remaining: safeNumber(trip.remaining, 0, 0, 600),
++          delayed: !!trip.delayed
++        }
++      : null;
+   m.fixtures = safeFixtures(data.fixtures, m.level);
+   m.businesses = safeBusinesses(data.businesses, m.day);
+   m.onlineOrders = safeOnlineOrders(data.onlineOrders);
+diff --git a/src/data/build.js b/src/data/build.js
+index 451d2e8..edc2393 100644
+--- a/src/data/build.js
++++ b/src/data/build.js
+@@ -128,7 +128,16 @@ export function expansionCost(level) {
+ // ---------------------------------------------------------------------------
+ // Construction catalogue
+ // ---------------------------------------------------------------------------
+-export const FIXTURE_TYPES = new Set(['counter', 'plant', 'bench', 'sign', 'storage']);
++export const FIXTURE_TYPES = new Set([
++  'counter',
++  'plant',
++  'bench',
++  'sign',
++  'storage',
++  'lamp',
++  'rug',
++  'painting'
++]);
+ 
+ export const BUILD_CATALOG = Object.freeze({
+   shelf: {
+@@ -206,6 +215,36 @@ export const BUILD_CATALOG = Object.freeze({
+     collision: false,
+     description: 'A freestanding sign to label a section.'
+   },
++  lamp: {
++    id: 'lamp',
++    name: 'Floor Lamp',
++    cost: 70,
++    kind: 'fixture',
++    width: 0.6,
++    depth: 0.6,
++    collision: true,
++    description: 'Warm light that makes the store feel cosy (+1.5 appeal).'
++  },
++  rug: {
++    id: 'rug',
++    name: 'Welcome Rug',
++    cost: 55,
++    kind: 'fixture',
++    width: 2.4,
++    depth: 1.6,
++    collision: false,
++    description: 'A soft rug to brighten the floor (+1 appeal).'
++  },
++  painting: {
++    id: 'painting',
++    name: 'Standing Painting',
++    cost: 120,
++    kind: 'fixture',
++    width: 1.4,
++    depth: 0.3,
++    collision: false,
++    description: 'Local art on an easel, the biggest decor boost (+2 appeal).'
++  },
+   storage: {
+     id: 'storage',
+     name: 'Storage Zone',
+diff --git a/src/data/products.js b/src/data/products.js
+index 10b031d..cd6f756 100644
+--- a/src/data/products.js
++++ b/src/data/products.js
+@@ -219,6 +219,20 @@ export const DAY_SECONDS = 420; // 8:00 AM -> 9:00 PM in 7 real minutes
+ export const SHELF_CAPACITY = 12;
+ export const WAGE_RESTOCKER = 120;
+ export const WAGE_CASHIER = 150;
++export const WAGE_GUARD = 130;
++export const WAGE_JANITOR = 90;
++
++// --- Shoplifters & security ---
++export const CAMERA_COST = 220; // one-off purchase
++export const THIEF_BASE_CHANCE = 0.04; // share of shoppers on day 1
++export const THIEF_CHANCE_PER_DAY = 0.006;
++export const THIEF_MAX_CHANCE = 0.14;
++export const THIEF_GUARD_FACTOR = 0.4; // a guard on the floor deters most thieves
++export const THIEF_CAMERA_FACTOR = 0.7; // cameras deter some
++export const GUARD_CATCH_CHANCE = 0.85;
++export const THIEF_CATCH_RADIUS = 1.9; // metres, player tackle range
++export const THIEF_BOUNTY = 15;
++export const THIEF_ESCAPE_REP_LOSS = 0.1;
+ export const RECYCLE_BONUS = 0.5;
+ export const MAX_CUSTOMERS = 7;
+ export const BOX_COST_MULTIPLIER = 6;
+@@ -247,3 +261,46 @@ export function maxSpots(level) {
+   const lvl = Math.max(1, Math.floor(Number(level) || 1));
+   return Math.min(12 + (lvl - 1) * 4, SHELF_SPOTS.length);
+ }
++
++// --- Loyalty: regulars come back, keep spending and bring spawn rate up ---
++export const LOYALTY_MAX = 100;
++export const LOYALTY_HAPPY_GAIN = 0.8;
++export const LOYALTY_ANGRY_LOSS = 2.5;
++export const LOYALTY_THEFT_LOSS = 1;
++export const LOYALTY_SPAWN_BONUS = 0.4; // +40% foot traffic at full loyalty
++export const LOYALTY_REGULAR_SHARE = 0.35; // share of shoppers who are regulars at full loyalty
++
++// --- Spills and cleaning ---
++export const SPILL_CHANCE = 0.05; // per item a shopper picks up
++export const MAX_SPILLS = 6;
++export const SPILL_STALE_SECONDS = 20; // before a spill starts counting as dirt
++export const DIRT_REP_CAP = 0.4; // most reputation a filthy day can cost
++export const DIRT_SECONDS_FOR_CAP = 600;
++export const JANITOR_CLEAN_EVERY = 6;
++
++// --- Decorations: appeal points raise foot traffic ---
++export const DECOR_APPEAL = Object.freeze({
++  plant: 1,
++  bench: 1,
++  sign: 0.5,
++  lamp: 1.5,
++  rug: 1,
++  painting: 2
++});
++export const DECOR_MAX_PER_TYPE = 3; // more of the same type adds nothing
++export const DECOR_MAX_POINTS = 10;
++export const DECOR_SPAWN_PER_POINT = 0.02; // +20% foot traffic at 10 points
++
++// --- Back room, farm and wholesale runs ---
++export const STORAGE_PER_ZONE = 60; // units held per Storage Zone placed
++export const STORAGE_MAX_ZONES = 3;
++export const FARM_COST = 600;
++export const FARM_UPKEEP = 30; // per day
++export const FARM_PRODUCTS = Object.freeze(['milk', 'eggs', 'apple']);
++export const FARM_BOXES_PER_DAY = 2;
++export const WHOLESALE_DISCOUNT = 0.7; // price multiplier vs ordering box by box
++export const WHOLESALE_FEE = 6; // fuel and driver per trip
++export const WHOLESALE_MAX_BOXES = 6; // what the van carries
++export const WHOLESALE_SECONDS = 40;
++export const WHOLESALE_BREAKDOWN_CHANCE = 0.1;
++export const WHOLESALE_BREAKDOWN_DELAY = 20;
+diff --git a/src/entities/Customer.js b/src/entities/Customer.js
+index 5700240..b385f97 100644
+--- a/src/entities/Customer.js
++++ b/src/entities/Customer.js
+@@ -1,7 +1,13 @@
+ import * as THREE from 'three';
+-import { MAX_CUSTOMERS, CATEGORIES, PRODUCTS } from '../data/products.js';
++import {
++  MAX_CUSTOMERS,
++  CATEGORIES,
++  PRODUCTS,
++  THIEF_CATCH_RADIUS,
++  THIEF_BOUNTY
++} from '../data/products.js';
+ import { pick, rand, rounded } from '../utils/math.js';
+-import { emojiTexture } from '../utils/textures.js';
++import { emojiTexture, bubbleTexture } from '../utils/textures.js';
+ import {
+   currentSellPrice,
+   priceAccepted,
+@@ -10,6 +16,17 @@ import {
+ } from '../systems/Pricing.js';
+ import { onHappyCustomer, onAngryCustomer } from '../systems/Reputation.js';
+ import { recordBasketSale } from '../systems/Sales.js';
++import {
++  rollThief,
++  guardStops,
++  hasCameras,
++  recordEscape,
++  recordCatch
++} from '../systems/Security.js';
++import { buildShoppingList, recordMissed } from '../systems/Demand.js';
++import { regularChance } from '../systems/Loyalty.js';
++import { bubbleLine } from '../systems/Bubbles.js';
++import { maybeSpill } from '../systems/Cleaning.js';
+ import { cloneCharacter, loadModel } from '../utils/AssetLoader.js';
+ import { refreshShelfVisual } from '../world/ShelfFactory.js';
+ import {
+@@ -50,6 +67,33 @@ function makeEmoji(height) {
+   return s;
+ }
+ 
++function makeBubble(height) {
++  const s = new THREE.Sprite(
++    new THREE.SpriteMaterial({ map: bubbleTexture('…'), transparent: true, depthTest: false })
++  );
++  s.scale.set(1.9, 0.71, 1);
++  s.position.y = height + 1.25;
++  s.visible = false;
++  return s;
++}
++
++export function showBubble(c, text, sec = 2.4) {
++  if (!c.bubble || !text) return;
++  c.bubble.material.map.dispose();
++  c.bubble.material.map = bubbleTexture(text);
++  c.bubble.material.needsUpdate = true;
++  c.bubble.visible = true;
++  c.bubbleTimer = sec;
++}
++
++function disposeSprites(c) {
++  for (const sprite of [c.emoji, c.bubble]) {
++    if (!sprite?.material) continue;
++    sprite.material.map?.dispose();
++    sprite.material.dispose();
++  }
++}
++
+ export function showEmoji(c, emoji, sec = 2.2) {
+   c.emoji.material.map.dispose();
+   c.emoji.material.map = emojiTexture(emoji);
+@@ -159,6 +203,8 @@ export function spawnCustomer(game) {
+   const character = pickFreshCharacter(game, pendingChars);
+   pendingChars.push(character.id);
+   const type = pickCustomerType();
++  const thief = rollThief(game);
++  const regular = !thief && Math.random() < regularChance(game.state);
+   const token = game.runtime.spawnToken || 0;
+   const release = () => {
+     const index = pending.indexOf(spot);
+@@ -175,6 +221,8 @@ export function spawnCustomer(game) {
+ 
+       const emoji = makeEmoji(character.height);
+       model.add(emoji);
++      const bubble = makeBubble(character.height);
++      model.add(bubble);
+       model.position.set(spot[0], 0, spot[1]);
+       model.scale.setScalar(1);
+       model.rotation.y = Math.PI;
+@@ -183,6 +231,11 @@ export function spawnCustomer(game) {
+       const prop = makeCarryProp(character.carry, character.height);
+       if (prop) model.add(prop);
+ 
++      const pref = pick(CATEGORIES);
++      const patience = randInt(type.patience[0], type.patience[1]);
++      const listSize = thief
++        ? randInt(1, 2)
++        : randInt(type.items[0], type.items[1]) + (regular ? 1 : 0);
+       const c = {
+         group: model,
+         character,
+@@ -197,10 +250,23 @@ export function spawnCustomer(game) {
+         lockedAnim: null,
+         lookTimer: 0,
+         emoji,
++        bubble,
++        bubbleTimer: 0,
++        queueBubble: false,
++        regular,
+         state: 'enter',
+         timer: 0,
+         basket: [],
+-        basketTarget: randInt(type.items[0], type.items[1]),
++        basketTarget: listSize,
++        // Shopping list: items are looked for in order; products nobody can
++        // find are logged as missed demand for the day report.
++        wanted: buildShoppingList(game.state, listSize, pref),
++        missed: new Set(),
++        stockMisses: 0,
++        thief,
++        flagged: false,
++        fleeTimer: 0,
++        guardStop: false,
+         attempts: 0,
+         reportedOverpriced: false,
+         queueIndex: -1,
+@@ -208,14 +274,16 @@ export function spawnCustomer(game) {
+         visits: 0,
+         moving: false,
+         walkPhase: rand(0, 6),
+-        pref: pick(CATEGORIES),
+-        patience: randInt(type.patience[0], type.patience[1]),
++        pref,
++        patience,
++        maxPatience: patience,
+         prefFound: false,
+         exitTarget: { x: rand(-1.6, 1.6), z: 16.5 }
+       };
+       const clips = model.userData?.animations || [];
+       setupAnimations(c, model, clips);
+       game.runtime.customers.push(c);
++      if (regular) showBubble(c, bubbleLine('regular'), 3);
+     })
+     .catch((err) => {
+       release();
+@@ -238,10 +306,7 @@ export function saleBreakdown(game, c) {
+ function removeCustomer(game, c, index) {
+   game.scene.remove(c.group);
+   if (c.mixer) c.mixer.stopAllAction();
+-  if (c.emoji?.material) {
+-    c.emoji.material.map?.dispose();
+-    c.emoji.material.dispose();
+-  }
++  disposeSprites(c);
+   releaseCarryProp(c.prop);
+   game.runtime.customers.splice(index, 1);
+ }
+@@ -253,10 +318,7 @@ export function clearCustomers(game) {
+   for (const c of game.runtime.customers) {
+     game.scene.remove(c.group);
+     if (c.mixer) c.mixer.stopAllAction();
+-    if (c.emoji?.material) {
+-      c.emoji.material.map?.dispose();
+-      c.emoji.material.dispose();
+-    }
++    disposeSprites(c);
+     releaseCarryProp(c.prop);
+   }
+   game.runtime.customers = [];
+@@ -284,6 +346,7 @@ export function doAutoCheckout(game, c) {
+   game.runtime.stats.happy++;
+   onHappyCustomer(game);
+   showEmoji(c, '😊', 2);
++  if (Math.random() < 0.3) showBubble(c, bubbleLine('happy'), 2.2);
+   c.state = 'happy';
+   game.audio.play('success');
+   game.ui.updateHUD();
+@@ -313,13 +376,21 @@ function browseForItem(game, c) {
+   const affordable = affordableShelves(game, stocked, c.type);
+ 
+   const goToQueue = () => {
++    // A shoplifter with goods in the basket skips the till and runs.
++    if (c.thief && c.basket.length > 0) return startFlee(game, c);
+     c.state = 'queue';
+     c.timer = 0;
+   };
+   const leaveAngry = () => {
++    if (c.thief) {
++      // Nothing worth stealing: slip out quietly, no reputation hit.
++      c.state = 'leave';
++      return;
++    }
+     stats.angry++;
+     onAngryCustomer(game);
+     showEmoji(c, '😠', 2.5);
++    showBubble(c, bubbleLine('angry'), 2.6);
+     c.state = 'angry';
+     game.audio.play('error');
+   };
+@@ -334,6 +405,11 @@ function browseForItem(game, c) {
+   }
+ 
+   if (stocked.length === 0) {
++    for (const pid of c.wanted || []) {
++      if (c.basket.includes(pid) || c.missed?.has(pid)) continue;
++      c.missed?.add(pid);
++      recordMissed(stats, pid);
++    }
+     stats.emptyShelf = (stats.emptyShelf || 0) + 1;
+     return c.basket.length > 0 ? goToQueue() : leaveAngry();
+   }
+@@ -354,6 +430,38 @@ function browseForItem(game, c) {
+     return;
+   }
+ 
++  // Shopping list: look for the next item on it. A missing item is logged once
++  // and the shopper moves on; a list that cannot be filled at all ends in an
++  // angry exit.
++  if (Array.isArray(c.wanted)) {
++    const need = c.wanted.find((pid) => !c.basket.includes(pid) && !c.missed.has(pid));
++    if (need) {
++      const shelves = affordable.filter((s) => s.productId === need);
++      if (shelves.length) {
++        c.attempts++;
++        const sh = pick(shelves);
++        const [sx, sz] = game.spot(sh.spot);
++        c.browseTarget = [sx, sz + 1.3, sh];
++        c.state = 'toShelf';
++        return;
++      }
++      c.missed.add(need);
++      if (!stocked.some((s) => s.productId === need)) {
++        // Genuinely out of stock (an overpriced item is already counted as a
++        // price rejection above).
++        recordMissed(stats, need);
++        c.stockMisses++;
++        showEmoji(c, '❓', 1.8);
++        showBubble(c, bubbleLine('missed', { name: PRODUCTS[need].name }), 2.6);
++      }
++      c.timer = rand(0.8, 1.4);
++      return;
++    }
++    if (c.basket.length > 0) return goToQueue();
++    if (c.stockMisses > 0) stats.emptyShelf = (stats.emptyShelf || 0) + 1;
++    return leaveAngry();
++  }
++
+   // Shelves keep changing under the shopper; take what is in the basket rather
+   // than looping forever.
+   if (c.attempts >= c.basketTarget + 6) {
+@@ -368,6 +476,36 @@ function browseForItem(game, c) {
+   c.state = 'toShelf';
+ }
+ 
++function startFlee(game, c) {
++  c.state = 'flee';
++  c.fleeTimer = 0;
++  c.guardStop = guardStops(game);
++  c.exitTarget = { x: rand(-1.6, 1.6), z: 16.5 };
++  const cams = hasCameras(game);
++  showEmoji(c, cams ? '🚨' : '🏃', 3);
++  game.ui.toast(
++    cams
++      ? 'Camera alert: shoplifter heading for the door!'
++      : 'Shoplifter! Run into them to stop them.'
++  );
++  game.audio.play('error');
++}
++
++function catchThief(game, c, byGuard) {
++  const bounty = THIEF_BOUNTY;
++  recordCatch(game, c.basket);
++  for (const sh of game.runtime.shelves) refreshShelfVisual(sh.spot, sh.group, sh, game);
++  game.syncShelfData();
++  c.basket = [];
++  showEmoji(c, '😳', 2.2);
++  showBubble(c, bubbleLine('caught'), 2.4);
++  c.state = 'caught';
++  game.audio.play('success');
++  game.ui.toast(`${byGuard ? 'The guard caught' : 'You caught'} the shoplifter! +$${bounty}`);
++  game.ui.updateHUD();
++  game.save();
++}
++
+ export function updateCustomers(game, dt) {
+   const { runtime, state } = game;
+   reindexQueue(game);
+@@ -378,6 +516,10 @@ export function updateCustomers(game, dt) {
+       c.emojiTimer -= dt;
+       if (c.emojiTimer <= 0) c.emoji.visible = false;
+     }
++    if (c.bubbleTimer > 0) {
++      c.bubbleTimer -= dt;
++      if (c.bubbleTimer <= 0 && c.bubble) c.bubble.visible = false;
++    }
+     if (c.lookTimer > 0) c.lookTimer -= dt;
+ 
+     if (c.state === 'enter') {
+@@ -399,6 +541,12 @@ export function updateCustomers(game, dt) {
+           game.syncShelfData();
+           c.basket.push(sh.productId);
+           if (PRODUCTS[sh.productId].category === c.pref) c.prefFound = true;
++          maybeSpill(game, c.group.position.x, c.group.position.z);
++          if (c.thief && !c.flagged && hasCameras(game)) {
++            c.flagged = true;
++            showEmoji(c, '🕵️', 2.5);
++            game.ui.toast('Camera: suspicious shopper on the floor');
++          }
+           game.audio.play('scan');
+           c.visits++;
+           playAnim(c, 'PickItem', 0.12, 1.35);
+@@ -417,11 +565,16 @@ export function updateCustomers(game, dt) {
+       }
+     } else if (c.state === 'wait') {
+       c.patience -= dt;
++      if (!c.queueBubble && c.patience < c.maxPatience * 0.4) {
++        c.queueBubble = true;
++        showBubble(c, bubbleLine('queue'), 2.6);
++      }
+       if (c.patience <= 0) {
+         runtime.stats.queueWalkouts = (runtime.stats.queueWalkouts || 0) + 1;
+         runtime.stats.angry++;
+         onAngryCustomer(game);
+         showEmoji(c, '😡', 2.5);
++        showBubble(c, bubbleLine('angry'), 2.6);
+         game.audio.play('error');
+         c.state = 'angry';
+         reindexQueue(game);
+@@ -431,7 +584,29 @@ export function updateCustomers(game, dt) {
+         c.timer += dt;
+         if (c.timer > 1.4) doAutoCheckout(game, c);
+       }
+-    } else if (c.state === 'happy' || c.state === 'angry') {
++    } else if (c.state === 'flee') {
++      c.fleeTimer += dt;
++      const p = game.player?.pos;
++      const nearPlayer =
++        p && Math.hypot(p.x - c.group.position.x, p.z - c.group.position.z) < THIEF_CATCH_RADIUS;
++      if (nearPlayer || (c.guardStop && c.fleeTimer > 2.2)) {
++        catchThief(game, c, !nearPlayer);
++        continue;
++      }
++      const exit = c.exitTarget || { x: 0, z: 16.5 };
++      if (moveToward(c, exit.x, exit.z, WALK_SPEED(c.character) * 1.6, dt)) {
++        recordEscape(game, c.basket);
++        game.ui.toast('The shoplifter got away!');
++        removeCustomer(game, c, i);
++        reindexQueue(game);
++        continue;
++      }
++    } else if (
++      c.state === 'happy' ||
++      c.state === 'angry' ||
++      c.state === 'caught' ||
++      c.state === 'leave'
++    ) {
+       const exit = c.exitTarget || { x: 0, z: 16.5 };
+       if (moveToward(c, exit.x, exit.z, WALK_SPEED(c.character) * 1.35, dt)) {
+         removeCustomer(game, c, i);
+diff --git a/src/systems/Analytics.js b/src/systems/Analytics.js
+index 1a35445..c834918 100644
+--- a/src/systems/Analytics.js
++++ b/src/systems/Analytics.js
+@@ -2,6 +2,7 @@ import { RECYCLE_BONUS } from '../data/products.js';
+ import { rounded } from '../utils/math.js';
+ import { reviewAverage } from './Reviews.js';
+ import { snapshotSales } from './Sales.js';
++import { missedTotal } from './Demand.js';
+ 
+ const sum = (rows, key) => rows.reduce((n, r) => n + (Number(r?.[key]) || 0), 0);
+ const count = (value) => Math.max(0, Math.floor(Number(value) || 0));
+@@ -21,6 +22,12 @@ export function dayRecord(state, stats, extra = {}) {
+     queueWalkouts: count(stats.queueWalkouts),
+     emptyShelf: count(stats.emptyShelf),
+     overpriced: count(stats.overpriced),
++    thefts: count(stats.thefts),
++    dirty: count(stats.dirtySeconds),
++    cleaned: count(stats.cleaned),
++    caught: count(stats.caught),
++    stolen: rounded(stats.stolen || 0),
++    missedItems: count(missedTotal(stats)),
+     sales: snapshotSales(stats.sales),
+     ...extra
+   };
+diff --git a/src/systems/Bubbles.js b/src/systems/Bubbles.js
+new file mode 100644
+index 0000000..3ad478a
+--- /dev/null
++++ b/src/systems/Bubbles.js
+@@ -0,0 +1,18 @@
++// Short speech-bubble lines for shoppers. Kept free of rendering code so the
++// wording can be tested; Customer.js draws the bubble.
++
++const LINES = {
++  missed: (p) => [`No ${p.name}?!`, `${p.name} is out!`, `Where's the ${p.name}?`],
++  queue: () => ['Long queue…', 'Is anyone serving?', 'Can I pay please?'],
++  happy: () => ['Thanks!', 'Great shop!', 'See you soon!'],
++  angry: () => ['Never again!', 'Too slow!', 'Unbelievable!'],
++  regular: () => ['Back again!', 'My usual shop!'],
++  caught: () => ['Oops!', 'I can explain…']
++};
++
++export function bubbleLine(kind, params = {}, random = Math.random) {
++  const make = LINES[kind];
++  if (!make) return '';
++  const options = make(params);
++  return options[Math.floor(random() * options.length)] ?? options[0];
++}
+diff --git a/src/systems/Cleaning.js b/src/systems/Cleaning.js
+new file mode 100644
+index 0000000..559701c
+--- /dev/null
++++ b/src/systems/Cleaning.js
+@@ -0,0 +1,66 @@
++// Spills: shoppers sometimes leave a mess. The player cleans it with E, or a
++// janitor does. Spills left for a while count as dirt, which costs reputation
++// when the day closes.
++
++import {
++  SPILL_CHANCE,
++  MAX_SPILLS,
++  SPILL_STALE_SECONDS,
++  DIRT_REP_CAP,
++  DIRT_SECONDS_FOR_CAP,
++  JANITOR_CLEAN_EVERY
++} from '../data/products.js';
++import { adjustReputation } from './Reputation.js';
++
++export function maybeSpill(game, x, z, random = Math.random) {
++  const spills = (game.runtime.spills ||= []);
++  if (spills.length >= MAX_SPILLS || random() >= SPILL_CHANCE) return null;
++  const spill = { x, z, age: 0 };
++  spills.push(spill);
++  game.addSpillVisual?.(spill);
++  return spill;
++}
++
++export function cleanSpill(game, spill) {
++  const spills = game.runtime.spills || [];
++  const i = spills.indexOf(spill);
++  if (i < 0) return false;
++  spills.splice(i, 1);
++  game.removeSpillVisual?.(spill);
++  const stats = game.runtime.stats;
++  stats.cleaned = (stats.cleaned || 0) + 1;
++  return true;
++}
++
++export function updateSpills(game, dt) {
++  const spills = game.runtime.spills || [];
++  const stats = game.runtime.stats;
++  for (const s of spills) {
++    s.age += dt;
++    if (s.age > SPILL_STALE_SECONDS) stats.dirtySeconds = (stats.dirtySeconds || 0) + dt;
++  }
++  if (game.state.staff?.janitor && spills.length) {
++    game.runtime.janitorTimer = (game.runtime.janitorTimer || 0) + dt;
++    if (game.runtime.janitorTimer >= JANITOR_CLEAN_EVERY) {
++      game.runtime.janitorTimer = 0;
++      // The oldest mess first.
++      const oldest = spills.reduce((a, b) => (b.age > a.age ? b : a));
++      cleanSpill(game, oldest);
++    }
++  }
++}
++
++export function dirtPenalty(stats) {
++  const seconds = Number(stats?.dirtySeconds) || 0;
++  return Math.min(DIRT_REP_CAP, (seconds / DIRT_SECONDS_FOR_CAP) * DIRT_REP_CAP);
++}
++
++/** End of day: the cleaners come overnight, but today's dirt is remembered. */
++export function closeDayCleaning(game) {
++  const penalty = dirtPenalty(game.runtime.stats);
++  if (penalty > 0) adjustReputation(game, -penalty);
++  // Overnight cleaners clear what is left; that does not count as the player cleaning.
++  for (const s of game.runtime.spills || []) game.removeSpillVisual?.(s);
++  game.runtime.spills = [];
++  return penalty;
++}
+diff --git a/src/systems/Decor.js b/src/systems/Decor.js
+new file mode 100644
+index 0000000..cb908a6
+--- /dev/null
++++ b/src/systems/Decor.js
+@@ -0,0 +1,26 @@
++// Decorations: plants, benches, signs, lamps, rugs and paintings placed in the
++// store add appeal points. Points raise foot traffic; extra copies of the same
++// type stop counting after DECOR_MAX_PER_TYPE so spamming plants does not work.
++
++import {
++  DECOR_APPEAL,
++  DECOR_MAX_PER_TYPE,
++  DECOR_MAX_POINTS,
++  DECOR_SPAWN_PER_POINT
++} from '../data/products.js';
++
++export function decorPoints(state) {
++  const counts = {};
++  let points = 0;
++  for (const f of state?.fixtures || []) {
++    const appeal = DECOR_APPEAL[f?.type];
++    if (!appeal) continue;
++    counts[f.type] = (counts[f.type] || 0) + 1;
++    if (counts[f.type] <= DECOR_MAX_PER_TYPE) points += appeal;
++  }
++  return Math.min(DECOR_MAX_POINTS, points);
++}
++
++export function decorMultiplier(state) {
++  return 1 + decorPoints(state) * DECOR_SPAWN_PER_POINT;
++}
+diff --git a/src/systems/Demand.js b/src/systems/Demand.js
+new file mode 100644
+index 0000000..3bc223c
+--- /dev/null
++++ b/src/systems/Demand.js
+@@ -0,0 +1,49 @@
++// Every shopper arrives with a shopping list. Items nobody can find are logged
++// per product, so the day report can say what the store should have stocked.
++
++import { PRODUCTS, CATEGORIES } from '../data/products.js';
++
++export function availableProducts(state) {
++  return Object.keys(PRODUCTS).filter(
++    (pid) => !PRODUCTS[pid].license || state.licenses?.includes(PRODUCTS[pid].license)
++  );
++}
++
++/**
++ * Pick `count` distinct products. The first one comes from the shopper's
++ * preferred category when it has any, so the tip system keeps working.
++ */
++export function buildShoppingList(state, count, pref, random = Math.random) {
++  const pool = availableProducts(state);
++  const list = [];
++  const take = (pid) => {
++    if (pid && !list.includes(pid)) list.push(pid);
++  };
++  const inPref = pool.filter((pid) => PRODUCTS[pid].category === pref);
++  if (inPref.length && count > 0) take(inPref[Math.floor(random() * inPref.length)]);
++  let guard = 0;
++  while (list.length < Math.min(count, pool.length) && guard++ < 50) {
++    take(pool[Math.floor(random() * pool.length)]);
++  }
++  return list;
++}
++
++export function recordMissed(stats, pid) {
++  if (!PRODUCTS[pid]) return;
++  const map = (stats.missed ||= {});
++  map[pid] = (map[pid] || 0) + 1;
++}
++
++/** Most requested products that were not on a shelf, highest first. */
++export function topMissed(stats, limit = 3) {
++  return Object.entries(stats?.missed || {})
++    .filter(([pid, n]) => PRODUCTS[pid] && n > 0)
++    .sort((a, b) => b[1] - a[1])
++    .slice(0, limit)
++    .map(([pid, count]) => ({ pid, name: PRODUCTS[pid].name, count }));
++}
++
++export const missedTotal = (stats) =>
++  Object.values(stats?.missed || {}).reduce((n, v) => n + (Number(v) || 0), 0);
++
++export { CATEGORIES };
+diff --git a/src/systems/EconomySystem.js b/src/systems/EconomySystem.js
+index 35f1078..4e5e517 100644
+--- a/src/systems/EconomySystem.js
++++ b/src/systems/EconomySystem.js
+@@ -5,8 +5,11 @@ import {
+   maxSpots,
+   WAGE_RESTOCKER,
+   WAGE_CASHIER,
++  WAGE_GUARD,
++  WAGE_JANITOR,
+   RENT_PER_DAY,
+-  FRIDGE_UPKEEP
++  FRIDGE_UPKEEP,
++  FARM_UPKEEP
+ } from '../data/products.js';
+ import { MAX_STORE_LEVEL, expansionCost, nextFreeSpot, shelfDataFromSpot } from '../data/build.js';
+ import { rand, rounded } from '../utils/math.js';
+@@ -117,8 +120,16 @@ export function expandStore(game) {
+   game.save(false, true);
+ }
+ 
++export const STAFF_WAGES = {
++  restocker: WAGE_RESTOCKER,
++  cashier: WAGE_CASHIER,
++  guard: WAGE_GUARD,
++  janitor: WAGE_JANITOR
++};
++
+ export function hire(game, role) {
+-  const wage = role === 'restocker' ? WAGE_RESTOCKER : WAGE_CASHIER;
++  const wage = STAFF_WAGES[role];
++  if (wage === undefined) return;
+   if (game.state.cash < wage) {
+     game.ui.toast('Not enough cash');
+     return;
+@@ -149,11 +160,13 @@ export function wages(game) {
+   let w = 0;
+   if (game.state.staff.restocker) w += WAGE_RESTOCKER;
+   if (game.state.staff.cashier) w += WAGE_CASHIER;
++  if (game.state.staff.guard) w += WAGE_GUARD;
++  if (game.state.staff.janitor) w += WAGE_JANITOR;
+   return w;
+ }
+ 
+ // Rent + per-fridge utilities, charged when the store closes.
+ export function operatingCost(game) {
+   const fridges = game.state.shelves.filter((s) => s.fridge).length;
+-  return RENT_PER_DAY + fridges * FRIDGE_UPKEEP;
++  return RENT_PER_DAY + fridges * FRIDGE_UPKEEP + (game.state.farm ? FARM_UPKEEP : 0);
+ }
+diff --git a/src/systems/Farm.js b/src/systems/Farm.js
+new file mode 100644
+index 0000000..4de3cf6
+--- /dev/null
++++ b/src/systems/Farm.js
+@@ -0,0 +1,44 @@
++// Farm: a one-off purchase with a small daily upkeep (see operatingCost). Every
++// morning it delivers fresh boxes of farm products at no per-box cost.
++
++import { PRODUCTS, FARM_COST, FARM_PRODUCTS, FARM_BOXES_PER_DAY } from '../data/products.js';
++import { rounded, pick } from '../utils/math.js';
++import { spawnOneBox } from './DeliverySystem.js';
++
++export const hasFarm = (state) => !!state.farm;
++
++export function farmProducts(state) {
++  return FARM_PRODUCTS.filter(
++    (pid) =>
++      PRODUCTS[pid] && (!PRODUCTS[pid].license || state.licenses?.includes(PRODUCTS[pid].license))
++  );
++}
++
++export function buyFarm(game) {
++  if (hasFarm(game.state)) return false;
++  if (game.state.cash < FARM_COST) {
++    game.ui?.toast?.('Not enough cash');
++    return false;
++  }
++  game.state.cash = rounded(game.state.cash - FARM_COST);
++  game.state.farm = true;
++  game.audio?.play?.('success');
++  game.ui?.toast?.('Farm bought — fresh produce arrives every morning');
++  game.ui?.updateHUD?.();
++  game.save?.();
++  return true;
++}
++
++/** Called when a new day starts. Delivers at most once per day number. */
++export function deliverFarmProduce(game, spawn = spawnOneBox, random = Math.random) {
++  const state = game.state;
++  if (!hasFarm(state) || state.farmDay === state.day) return 0;
++  const options = farmProducts(state);
++  if (!options.length) return 0;
++  state.farmDay = state.day;
++  for (let i = 0; i < FARM_BOXES_PER_DAY; i++) {
++    spawn(game, options[Math.floor(random() * options.length)] ?? pick(options));
++  }
++  game.ui?.toast?.('Farm delivery arrived');
++  return FARM_BOXES_PER_DAY;
++}
+diff --git a/src/systems/Interaction.js b/src/systems/Interaction.js
+index 0f5d84b..14ee6b9 100644
+--- a/src/systems/Interaction.js
++++ b/src/systems/Interaction.js
+@@ -4,6 +4,7 @@ import { rounded } from '../utils/math.js';
+ import { shelfPrompt, refreshShelfVisual } from '../world/ShelfFactory.js';
+ import { convertToTrash, removeBox, updateBoxLabel } from './DeliverySystem.js';
+ import { waitingCustomer } from '../entities/Customer.js';
++import { cleanSpill } from './Cleaning.js';
+ import { BUSINESSES } from '../data/businesses.js';
+ import {
+   completeActiveOrder,
+@@ -61,6 +62,15 @@ export function interact(game) {
+     return;
+   }
+ 
++  if (it.type === 'spill') {
++    const spill = game.runtime.spills?.find((s) => s.group === o);
++    if (spill && cleanSpill(game, spill)) {
++      game.audio.play('place');
++      game.ui.toast('Spill cleaned');
++    }
++    return;
++  }
++
+   if (it.type === 'orderPacking') {
+     packActiveOrder(game);
+     return;
+diff --git a/src/systems/Loyalty.js b/src/systems/Loyalty.js
+new file mode 100644
+index 0000000..53c9b61
+--- /dev/null
++++ b/src/systems/Loyalty.js
+@@ -0,0 +1,46 @@
++// Loyalty: happy shoppers build a 0..100 score. A higher score brings more
++// foot traffic and a growing share of regulars who buy one extra item.
++
++import {
++  LOYALTY_MAX,
++  LOYALTY_HAPPY_GAIN,
++  LOYALTY_ANGRY_LOSS,
++  LOYALTY_SPAWN_BONUS,
++  LOYALTY_REGULAR_SHARE
++} from '../data/products.js';
++import { clamp } from '../utils/math.js';
++
++export const LOYALTY_TIERS = Object.freeze([
++  { min: 0, id: 'new', name: 'New store', icon: '🌱' },
++  { min: 25, id: 'regulars', name: 'Regulars', icon: '🙂' },
++  { min: 50, id: 'fans', name: 'Neighbourhood favourite', icon: '❤️' },
++  { min: 80, id: 'legend', name: 'Local legend', icon: '👑' }
++]);
++
++export function loyaltyValue(state) {
++  const v = Number(state?.loyalty);
++  return Number.isFinite(v) ? clamp(v, 0, LOYALTY_MAX) : 0;
++}
++
++export function loyaltyTier(value) {
++  let tier = LOYALTY_TIERS[0];
++  for (const t of LOYALTY_TIERS) if (value >= t.min) tier = t;
++  return tier;
++}
++
++export function adjustLoyalty(game, delta) {
++  game.state.loyalty = clamp(loyaltyValue(game.state) + delta, 0, LOYALTY_MAX);
++}
++
++export const onLoyalHappy = (game) => adjustLoyalty(game, LOYALTY_HAPPY_GAIN);
++export const onLoyalAngry = (game) => adjustLoyalty(game, -LOYALTY_ANGRY_LOSS);
++
++/** Foot traffic multiplier: 1 at zero loyalty up to 1 + LOYALTY_SPAWN_BONUS. */
++export function loyaltyMultiplier(state) {
++  return 1 + (loyaltyValue(state) / LOYALTY_MAX) * LOYALTY_SPAWN_BONUS;
++}
++
++/** Chance that a new shopper is a regular. */
++export function regularChance(state) {
++  return (loyaltyValue(state) / LOYALTY_MAX) * LOYALTY_REGULAR_SHARE;
++}
+diff --git a/src/systems/Objectives.js b/src/systems/Objectives.js
+index 7235b33..e190134 100644
+--- a/src/systems/Objectives.js
++++ b/src/systems/Objectives.js
+@@ -1,5 +1,6 @@
+-// One rotating daily objective. Progress is read from runtime.stats, so no
+-// extra state is needed; the reward is paid at closing.
++// Three goals per day. The primary objective rotates exactly as before; two
++// smaller side goals are picked from the remaining metrics. Progress is read
++// from runtime.stats, so no extra state is saved; rewards are paid at closing.
+ 
+ const CYCLE = [
+   {
+@@ -22,9 +23,20 @@ const CYCLE = [
+   }
+ ];
+ 
+-export function objectiveFor(day) {
+-  const def = CYCLE[(day - 1) % CYCLE.length];
+-  const target = def.make(day);
++// Side goals can also use tips. Targets are smaller and pay half as much.
++const SIDE_POOL = [
++  ...CYCLE,
++  {
++    metric: 'tips',
++    unit: '$',
++    make: (day) => 3 + day * 1.5,
++    label: (n) => `Collect $${Math.round(n)} in tips`
++  }
++];
++const SIDE_SCALE = 0.6;
++const SIDE_BONUS_SCALE = 0.5;
++
++function build(def, target) {
+   return {
+     metric: def.metric,
+     unit: def.unit,
+@@ -36,13 +48,40 @@ export function objectiveFor(day) {
+   };
+ }
+ 
++export function objectiveFor(day) {
++  const def = CYCLE[(day - 1) % CYCLE.length];
++  return build(def, def.make(day));
++}
++
++/** Two side goals for the day, never repeating the primary metric. */
++export function sideObjectivesFor(day) {
++  const primary = objectiveFor(day).metric;
++  const others = SIDE_POOL.filter((d) => d.metric !== primary);
++  return [0, 1].map((i) => {
++    const def = others[(day + i) % others.length];
++    const target = Math.max(1, Math.round(def.make(day) * SIDE_SCALE));
++    return build(def, target);
++  });
++}
++
+ export function objectiveBonus(obj) {
+   return 50 + Math.round(obj.target * 0.5);
+ }
+ 
+-export function evaluateObjective(game) {
+-  const obj = objectiveFor(game.state.day);
+-  const progress = obj.value(game.runtime.stats);
++export function sideObjectiveBonus(obj) {
++  return Math.round(objectiveBonus(obj) * SIDE_BONUS_SCALE);
++}
++
++function check(obj, stats, bonusFn) {
++  const progress = obj.value(stats);
+   const met = progress >= obj.target;
+-  return { obj, progress, met, bonus: met ? objectiveBonus(obj) : 0 };
++  return { obj, progress, met, bonus: met ? bonusFn(obj) : 0 };
++}
++
++export function evaluateObjective(game) {
++  const stats = game.runtime.stats;
++  const main = check(objectiveFor(game.state.day), stats, objectiveBonus);
++  const extras = sideObjectivesFor(game.state.day).map((o) => check(o, stats, sideObjectiveBonus));
++  const bonus = main.bonus + extras.reduce((n, x) => n + x.bonus, 0);
++  return { ...main, bonus, extras };
+ }
+diff --git a/src/systems/Reputation.js b/src/systems/Reputation.js
+index 06a630e..4597fd3 100644
+--- a/src/systems/Reputation.js
++++ b/src/systems/Reputation.js
+@@ -5,6 +5,8 @@ import {
+   ANGRY_REP_LOSS,
+   SPAWN_BASE_RATE
+ } from '../data/products.js';
++import { onLoyalHappy, onLoyalAngry, loyaltyMultiplier } from './Loyalty.js';
++import { decorMultiplier } from './Decor.js';
+ 
+ export function adjustReputation(game, delta) {
+   const cur = Number.isFinite(game.state.reputation) ? game.state.reputation : REPUTATION_START;
+@@ -13,15 +15,22 @@ export function adjustReputation(game, delta) {
+ 
+ export function onHappyCustomer(game) {
+   adjustReputation(game, HAPPY_REP_GAIN);
++  onLoyalHappy(game);
+ }
+ export function onAngryCustomer(game) {
+   adjustReputation(game, -ANGRY_REP_LOSS);
++  onLoyalAngry(game);
+ }
+ 
+ // Reputation scales how often new customers arrive: 0 -> 0.5x, 5 -> 1.5x.
+ export function spawnRate(game) {
+   const rep = Number.isFinite(game.state.reputation) ? game.state.reputation : REPUTATION_START;
+-  return SPAWN_BASE_RATE * (0.5 + rep / REPUTATION_MAX);
++  return (
++    SPAWN_BASE_RATE *
++    (0.5 + rep / REPUTATION_MAX) *
++    loyaltyMultiplier(game.state) *
++    decorMultiplier(game.state)
++  );
+ }
+ 
+ // 0..1 fill used by the HUD star meter.
+diff --git a/src/systems/Reviews.js b/src/systems/Reviews.js
+index 46cdf62..34a1ba6 100644
+--- a/src/systems/Reviews.js
++++ b/src/systems/Reviews.js
+@@ -30,6 +30,9 @@ export function customerReviews(record = {}) {
+   const walkouts = whole(record.walkouts);
+   const queueWalkouts = whole(record.queueWalkouts);
+   const emptyShelf = whole(record.emptyShelf);
++  const thefts = whole(record.thefts);
++  const dirty = whole(record.dirty);
++  const missedItems = whole(record.missedItems);
+ 
+   const reviews = [];
+   const add = (stars, text) => {
+@@ -49,6 +52,15 @@ export function customerReviews(record = {}) {
+   if (emptyShelf > 0) {
+     add(2, 'Two shelves were empty and nobody came out to help.');
+   }
++  if (thefts > 0) {
++    add(2, 'Someone walked out with a basket of groceries and nobody stopped them.');
++  }
++  if (dirty >= 120) {
++    add(2, 'The floor was sticky and nobody had cleaned the spills.');
++  }
++  if (missedItems >= 3) {
++    add(2, 'Half of my shopping list was out of stock. I had to go somewhere else.');
++  }
+   if (tips > 0) {
+     add(5, 'Found everything on my list and the cashier was quick. Lovely little shop.');
+   }
+diff --git a/src/systems/Security.js b/src/systems/Security.js
+new file mode 100644
+index 0000000..8710843
+--- /dev/null
++++ b/src/systems/Security.js
+@@ -0,0 +1,101 @@
++// Shoplifters, the security guard and the cameras. Everything that decides
++// *whether* something happens lives here as plain functions so it can be unit
++// tested; Customer.js only drives the movement.
++
++import {
++  PRODUCTS,
++  CAMERA_COST,
++  THIEF_BASE_CHANCE,
++  THIEF_CHANCE_PER_DAY,
++  THIEF_MAX_CHANCE,
++  THIEF_GUARD_FACTOR,
++  THIEF_CAMERA_FACTOR,
++  GUARD_CATCH_CHANCE,
++  THIEF_BOUNTY,
++  THIEF_ESCAPE_REP_LOSS,
++  LOYALTY_THEFT_LOSS
++} from '../data/products.js';
++import { rounded } from '../utils/math.js';
++import { adjustReputation } from './Reputation.js';
++import { adjustLoyalty } from './Loyalty.js';
++
++export function hasGuard(game) {
++  return !!game.state.staff?.guard;
++}
++
++export function hasCameras(game) {
++  return !!game.state.cameras;
++}
++
++/** Share of shoppers who are shoplifters today (0..THIEF_MAX_CHANCE). */
++export function thiefChance(game) {
++  const day = Math.max(1, Math.floor(Number(game.state.day) || 1));
++  let chance = Math.min(THIEF_MAX_CHANCE, THIEF_BASE_CHANCE + (day - 1) * THIEF_CHANCE_PER_DAY);
++  if (hasGuard(game)) chance *= THIEF_GUARD_FACTOR;
++  if (hasCameras(game)) chance *= THIEF_CAMERA_FACTOR;
++  return chance;
++}
++
++export function rollThief(game, random = Math.random) {
++  return random() < thiefChance(game);
++}
++
++/** Does the guard stop this particular thief? Decided once, when they flee. */
++export function guardStops(game, random = Math.random) {
++  return hasGuard(game) && random() < GUARD_CATCH_CHANCE;
++}
++
++const itemPrice = (game, pid) =>
++  Number(game.state.sellPrices?.[pid]) || Number(PRODUCTS[pid]?.price) || 0;
++
++export function stolenValue(game, basket) {
++  return rounded(basket.reduce((sum, pid) => sum + itemPrice(game, pid), 0));
++}
++
++/** The thief got away with the basket. */
++export function recordEscape(game, basket) {
++  const stats = game.runtime.stats;
++  stats.stolen = rounded((stats.stolen || 0) + stolenValue(game, basket));
++  stats.thefts = (stats.thefts || 0) + 1;
++  adjustReputation(game, -THIEF_ESCAPE_REP_LOSS);
++  adjustLoyalty(game, -LOYALTY_THEFT_LOSS);
++}
++
++/** Caught by the guard or tackled by the player: goods back, small bounty. */
++export function recordCatch(game, basket, bonus = THIEF_BOUNTY) {
++  const stats = game.runtime.stats;
++  stats.caught = (stats.caught || 0) + 1;
++  stats.bounty = rounded((stats.bounty || 0) + bonus);
++  // The bounty is paid like a sale so the day report's net profit stays exact.
++  stats.revenue = rounded(stats.revenue + bonus);
++  game.state.cash = rounded(game.state.cash + bonus);
++  game.state.lifetimeRevenue = rounded((game.state.lifetimeRevenue || 0) + bonus);
++  return returnItems(game, basket);
++}
++
++/** Put recovered goods back on a matching shelf with room; returns the count. */
++export function returnItems(game, basket) {
++  let returned = 0;
++  for (const pid of basket) {
++    const shelf = game.runtime.shelves.find((s) => s.productId === pid && s.stock < s.capacity);
++    if (!shelf) continue;
++    shelf.stock++;
++    returned++;
++  }
++  return returned;
++}
++
++export function buyCameras(game) {
++  if (hasCameras(game)) return false;
++  if (game.state.cash < CAMERA_COST) {
++    game.ui?.toast?.('Not enough cash');
++    return false;
++  }
++  game.state.cash = rounded(game.state.cash - CAMERA_COST);
++  game.state.cameras = true;
++  game.audio?.play?.('success');
++  game.ui?.toast?.('Security cameras installed');
++  game.ui?.updateHUD?.();
++  game.save?.();
++  return true;
++}
+diff --git a/src/systems/Storage.js b/src/systems/Storage.js
+new file mode 100644
+index 0000000..7763dbd
+--- /dev/null
++++ b/src/systems/Storage.js
+@@ -0,0 +1,55 @@
++// Back room: every Storage Zone placed in the store (stockroom level 2+) holds
++// STORAGE_PER_ZONE units. Loose delivery boxes can be put away in one click and
++// shelves refilled from the back room later, so a delivery never goes to waste.
++
++import { PRODUCTS, STORAGE_PER_ZONE, STORAGE_MAX_ZONES } from '../data/products.js';
++import { removeBox, updateBoxLabel } from './DeliverySystem.js';
++
++export function storageZones(state) {
++  const n = (state.fixtures || []).filter((f) => f.type === 'storage').length;
++  return Math.min(STORAGE_MAX_ZONES, n);
++}
++
++export const storageCapacity = (state) => storageZones(state) * STORAGE_PER_ZONE;
++
++export function storedTotal(state) {
++  return Object.values(state.backroom || {}).reduce((n, v) => n + (Number(v) || 0), 0);
++}
++
++export const storageFree = (state) => Math.max(0, storageCapacity(state) - storedTotal(state));
++
++/** Move every loose (not carried, not empty) box into the back room. */
++export function storeBoxes(game, remove = removeBox) {
++  const state = game.state;
++  const room = (state.backroom ||= {});
++  let stored = 0;
++  for (const box of [...game.runtime.boxes]) {
++    if (box.trash || box === game.runtime.carried || !PRODUCTS[box.productId]) continue;
++    const take = Math.min(box.qty, storageFree(state));
++    if (take <= 0) continue;
++    room[box.productId] = (room[box.productId] || 0) + take;
++    box.qty -= take;
++    stored += take;
++    if (box.qty <= 0) remove(game, box);
++    else updateBoxLabel(game, box);
++  }
++  return stored;
++}
++
++/** Fill every shelf that has room from the back room. Returns units moved. */
++export function restockFromBackroom(game) {
++  const room = game.state.backroom || {};
++  let moved = 0;
++  for (const sh of game.runtime.shelves) {
++    const have = room[sh.productId] || 0;
++    const add = Math.min(have, sh.capacity - sh.stock);
++    if (add <= 0) continue;
++    sh.stock += add;
++    room[sh.productId] = have - add;
++    moved += add;
++    game.refreshShelf?.(sh);
++  }
++  for (const pid of Object.keys(room)) if (room[pid] <= 0) delete room[pid];
++  if (moved > 0) game.syncShelfData?.();
++  return moved;
++}
+diff --git a/src/systems/Wholesale.js b/src/systems/Wholesale.js
+new file mode 100644
+index 0000000..fe946ed
+--- /dev/null
++++ b/src/systems/Wholesale.js
+@@ -0,0 +1,69 @@
++// Wholesale run: send the van to the cash-and-carry. It is 30% cheaper than
++// ordering box by box but costs a trip fee and takes time; the van carries a
++// few boxes at once and can break down on the way.
++
++import {
++  PRODUCTS,
++  BOX_COST_MULTIPLIER,
++  WHOLESALE_DISCOUNT,
++  WHOLESALE_FEE,
++  WHOLESALE_MAX_BOXES,
++  WHOLESALE_SECONDS,
++  WHOLESALE_BREAKDOWN_CHANCE,
++  WHOLESALE_BREAKDOWN_DELAY
++} from '../data/products.js';
++import { rounded } from '../utils/math.js';
++import { spawnOneBox } from './DeliverySystem.js';
++
++export function wholesaleCost(state, pid, boxes) {
++  const unit = Number(state.prices?.[pid]) * BOX_COST_MULTIPLIER;
++  return rounded(unit * boxes * WHOLESALE_DISCOUNT + WHOLESALE_FEE);
++}
++
++/** What the same boxes would cost ordered one by one. */
++export function retailCost(state, pid, boxes) {
++  return rounded(Number(state.prices?.[pid]) * BOX_COST_MULTIPLIER * boxes);
++}
++
++export function startTrip(game, pid, boxes, random = Math.random) {
++  const state = game.state;
++  const n = Math.floor(Number(boxes));
++  if (state.trip) {
++    game.ui?.toast?.('The van is already out');
++    return false;
++  }
++  if (!PRODUCTS[pid] || !(n >= 1) || n > WHOLESALE_MAX_BOXES) return false;
++  const cost = wholesaleCost(state, pid, n);
++  if (state.cash < cost) {
++    game.ui?.toast?.('Not enough cash');
++    game.audio?.play?.('error');
++    return false;
++  }
++  state.cash = rounded(state.cash - cost);
++  game.runtime.stats.stockCost = rounded(game.runtime.stats.stockCost + cost);
++  const broke = random() < WHOLESALE_BREAKDOWN_CHANCE;
++  state.trip = {
++    pid,
++    boxes: n,
++    remaining: WHOLESALE_SECONDS + (broke ? WHOLESALE_BREAKDOWN_DELAY : 0),
++    delayed: broke
++  };
++  game.audio?.play?.('cash');
++  game.ui?.toast?.(`Van sent for ${n} × ${PRODUCTS[pid].name}`);
++  game.ui?.updateHUD?.();
++  game.save?.();
++  return true;
++}
++
++export function updateTrip(game, dt, spawn = spawnOneBox) {
++  const trip = game.state.trip;
++  if (!trip) return false;
++  trip.remaining -= dt;
++  if (trip.remaining > 0) return false;
++  for (let i = 0; i < trip.boxes; i++) spawn(game, trip.pid);
++  game.state.trip = null;
++  game.audio?.play?.('success');
++  game.ui?.toast?.(`Wholesale delivery arrived: ${trip.boxes} × ${PRODUCTS[trip.pid].name}`);
++  game.save?.();
++  return true;
++}
+diff --git a/src/ui/SummaryUI.js b/src/ui/SummaryUI.js
+index e69d000..a683b9d 100644
+--- a/src/ui/SummaryUI.js
++++ b/src/ui/SummaryUI.js
+@@ -17,6 +17,29 @@ export default class SummaryUI {
+         <b style="color:${obj.met ? '#8ff0a4' : '#ff7b6b'}">${obj.met ? '✔ Done' : `${obj.progress} / ${obj.target}`}</b>
+       </div>`
+       : '';
++    const extraHtml = (data.extraObjectives || [])
++      .map(
++        (x) => `
++      <div class="stat" style="border-color:${x.met ? '#6fe089' : '#8896a3'}">
++        <span>⭐ ${x.text}</span>
++        <b style="color:${x.met ? '#8ff0a4' : '#ff7b6b'}">${x.met ? '✔ Done' : `${Math.round(x.progress * 10) / 10} / ${x.target}`}</b>
++      </div>`
++      )
++      .join('');
++    const loyaltyHtml = data.loyalty
++      ? `<div class="stat"><span>${data.loyalty.tier.icon} Loyalty</span><b>${Math.round(data.loyalty.value)} / 100 · ${data.loyalty.tier.name}</b></div>`
++      : '';
++    const cleanHtml =
++      data.cleaned || data.dirtLost
++        ? `<div class="stat" style="border-color:${data.dirtLost ? '#ff7b6b' : '#6fe089'}"><span>🧽 Cleaning</span><b>${data.cleaned || 0} spills cleaned${data.dirtLost ? ` · −${data.dirtLost.toFixed(2)} reputation for dirt` : ''}</b></div>`
++        : '';
++    const securityHtml =
++      data.caught || data.stolen
++        ? `<div class="stat" style="border-color:${data.stolen ? '#ff7b6b' : '#6fe089'}"><span>🛡 Shoplifters</span><b>${data.caught || 0} caught${data.bounty ? ` (+${money(data.bounty)})` : ''} · ${money(data.stolen || 0)} stolen</b></div>`
++        : '';
++    const missedHtml = data.missed?.length
++      ? `<div class="stat" style="border-color:#f5c518"><span>🔍 Asked for but out of stock</span><b>${data.missed.map((m) => `${m.name} ×${m.count}`).join(' · ')}</b></div>`
++      : '';
+     const bonusHtml = data.bonus
+       ? `<div class="stat"><span>🎁 Objective Bonus</span><b class="money">${money(data.bonus)}</b></div>`
+       : '';
+@@ -57,6 +80,11 @@ export default class SummaryUI {
+       ${bonusHtml}
+       <div class="stat" style="border-color:#6fe089"><span>💰 Net Profit</span><b style="color:${data.net >= 0 ? '#8ff0a4' : '#ff7b6b'}">${money(data.net)}</b></div>
+       ${objHtml}
++      ${extraHtml}
++      ${securityHtml}
++      ${cleanHtml}
++      ${loyaltyHtml}
++      ${missedHtml}
+       ${achievementsHtml}
+       <div class="stat"><span>😊 Happy Customers</span><b>${data.happy}</b></div>
+       <div class="stat"><span>😠 Angry Customers</span><b>${data.angry}</b></div>
+diff --git a/src/ui/TerminalUI.js b/src/ui/TerminalUI.js
+index ed2df68..23aeeea 100644
+--- a/src/ui/TerminalUI.js
++++ b/src/ui/TerminalUI.js
+@@ -1,4 +1,22 @@
+-import { PRODUCTS, LICENSES, maxSpots, WAGE_RESTOCKER, WAGE_CASHIER } from '../data/products.js';
++import {
++  PRODUCTS,
++  LICENSES,
++  maxSpots,
++  WAGE_RESTOCKER,
++  WAGE_CASHIER,
++  WAGE_GUARD,
++  WAGE_JANITOR,
++  CAMERA_COST,
++  FARM_COST,
++  FARM_UPKEEP,
++  FARM_BOXES_PER_DAY,
++  STORAGE_PER_ZONE,
++  WHOLESALE_MAX_BOXES,
++  WHOLESALE_SECONDS,
++  WHOLESALE_DISCOUNT,
++  WHOLESALE_FEE,
++  DECOR_MAX_POINTS
++} from '../data/products.js';
+ import { MAX_STORE_LEVEL } from '../data/build.js';
+ import { money, rounded } from '../utils/math.js';
+ import {
+@@ -20,6 +38,19 @@ import {
+   resetSellPrice
+ } from '../systems/Pricing.js';
+ import { evaluateObjective } from '../systems/Objectives.js';
++import { buyCameras } from '../systems/Security.js';
++import { topMissed } from '../systems/Demand.js';
++import { loyaltyValue, loyaltyTier } from '../systems/Loyalty.js';
++import { decorPoints } from '../systems/Decor.js';
++import {
++  storageZones,
++  storageCapacity,
++  storedTotal,
++  storeBoxes,
++  restockFromBackroom
++} from '../systems/Storage.js';
++import { hasFarm, buyFarm, farmProducts } from '../systems/Farm.js';
++import { startTrip, wholesaleCost, retailCost } from '../systems/Wholesale.js';
+ import { buildAnalytics } from '../systems/Analytics.js';
+ import { buildSalesReport, orderSuggestion } from '../systems/Sales.js';
+ import { customerReviews, reviewAverage } from '../systems/Reviews.js';
+@@ -27,6 +58,105 @@ import { acceptOrder, cancelActiveOrder } from '../systems/OnlineOrders.js';
+ import { renderOnlineTab } from './OnlineOrdersUI.js';
+ import { ACHIEVEMENTS } from '../systems/Achievements.js';
+ 
++// Today's three goals plus the products shoppers asked for but could not find.
++function objectiveRows(g) {
++  const { obj, progress, met, extras } = evaluateObjective(g);
++  const row = (icon, text, done, value) =>
++    `<div class="stat"><span>${icon} ${text}</span><b style="color:${done ? '#8ff0a4' : 'inherit'}">${done ? '✔ Done' : value}</b></div>`;
++  const rows = [
++    row('🎯', obj.text, met, `${Math.round(progress)} / ${obj.target}`),
++    ...extras.map((x) =>
++      row('⭐', x.obj.text, x.met, `${Math.round(x.progress * 10) / 10} / ${x.obj.target}`)
++    )
++  ];
++  const loyalty = loyaltyValue(g.state);
++  const tier = loyaltyTier(loyalty);
++  rows.push(
++    `<div class="stat"><span>${tier.icon} Loyalty</span><b>${Math.round(loyalty)} / 100 · ${tier.name}</b></div>`
++  );
++  const decor = decorPoints(g.state);
++  rows.push(
++    `<div class="stat"><span>🌿 Decor appeal</span><b>${decor} / ${DECOR_MAX_POINTS} pts (+${Math.round(decor * 2)}% shoppers)</b></div>`
++  );
++  const spills = g.runtime.spills?.length || 0;
++  if (spills) {
++    rows.push(
++      `<div class="stat" style="border-color:#3f8fd6"><span>🧽 Spills on the floor</span><b>${spills}</b></div>`
++    );
++  }
++  const missed = topMissed(g.runtime.stats);
++  if (missed.length) {
++    rows.push(
++      `<div class="stat" style="border-color:#f5c518"><span>🔍 Shoppers could not find</span><b>${missed.map((m) => `${m.name} ×${m.count}`).join(' · ')}</b></div>`
++    );
++  }
++  return rows.join('');
++}
++
++function supplyTab(g) {
++  const state = g.state;
++  const zones = storageZones(state);
++  const cap = storageCapacity(state);
++  const stored = storedTotal(state);
++  let h = '<h2>Supply</h2>';
++
++  // Back room
++  h += '<h3>🏬 Back room</h3>';
++  if (!zones) {
++    h += `<p class="small">Place a <b>Storage Zone</b> in Build mode (needs the Back Stockroom, store level 2) to open a back room. Each zone holds ${STORAGE_PER_ZONE} units.</p>`;
++  } else {
++    const items = Object.entries(state.backroom || {})
++      .filter(([pid, n]) => PRODUCTS[pid] && n > 0)
++      .map(([pid, n]) => `${PRODUCTS[pid].name} ×${n}`)
++      .join(' · ');
++    h += `<div class="stat"><span>Stored</span><b>${stored} / ${cap} units (${zones} zone${zones > 1 ? 's' : ''})</b></div>
++      <div class="small">${items || 'Empty'}</div>
++      <div class="row" style="margin:8px 0">
++        <button class="btn" data-supply="store">Store all loose boxes</button>
++        <button class="btn alt" data-supply="fill" ${stored ? '' : 'disabled'}>Refill shelves</button>
++      </div>`;
++  }
++
++  // Wholesale
++  const trip = state.trip;
++  const pids = Object.keys(PRODUCTS).filter(
++    (pid) => !PRODUCTS[pid].license || state.licenses.includes(PRODUCTS[pid].license)
++  );
++  const pid = pids.includes(g.ui.terminal?.tripPid) ? g.ui.terminal.tripPid : pids[0];
++  h += `<h3>🚚 Wholesale run</h3><p class="small">${Math.round((1 - WHOLESALE_DISCOUNT) * 100)}% cheaper than ordering box by box, plus a ${money(WHOLESALE_FEE)} trip fee. The van carries up to ${WHOLESALE_MAX_BOXES} boxes, takes about ${WHOLESALE_SECONDS}s and may break down.</p>`;
++  if (trip) {
++    h += `<div class="stat"><span>🚐 Van on the road</span><b>${trip.boxes} × ${PRODUCTS[trip.pid].name} · ${Math.max(0, Math.ceil(trip.remaining))}s${trip.delayed ? ' (broke down!)' : ''}</b></div>`;
++  } else {
++    h += `<div class="row" style="margin:8px 0"><select id="tripProduct">${pids
++      .map(
++        (id) =>
++          `<option value="${id}" ${id === pid ? 'selected' : ''}>${PRODUCTS[id].name}</option>`
++      )
++      .join('')}</select></div><div class="grid">`;
++    for (const n of [2, 4, WHOLESALE_MAX_BOXES]) {
++      const cost = wholesaleCost(state, pid, n);
++      h += `<div class="tile"><h3>${n} boxes</h3><div>${money(cost)}</div>
++        <div class="small">Saves ${money(Math.max(0, retailCost(state, pid, n) - cost))}</div>
++        <button class="btn" data-supply="trip:${n}" ${state.cash < cost ? 'disabled' : ''}>Send van</button></div>`;
++    }
++    h += '</div>';
++  }
++
++  // Farm
++  h += '<h3>🚜 Farm</h3>';
++  if (hasFarm(state)) {
++    h += `<div class="stat"><span>Fresh delivery every morning</span><b>${FARM_BOXES_PER_DAY} boxes of ${farmProducts(
++      state
++    )
++      .map((id) => PRODUCTS[id].name)
++      .join(' / ')} · upkeep ${money(FARM_UPKEEP)}/day</b></div>`;
++  } else {
++    h += `<p class="small">Own a farm and get ${FARM_BOXES_PER_DAY} free boxes of milk, eggs or apples every morning for ${money(FARM_UPKEEP)}/day upkeep.</p>
++      <button class="btn" data-supply="farm" ${state.cash < FARM_COST ? 'disabled' : ''}>Buy farm ${money(FARM_COST)}</button>`;
++  }
++  return h;
++}
++
+ export default class TerminalUI {
+   constructor(game, ui) {
+     this.game = game;
+@@ -82,7 +212,7 @@ export default class TerminalUI {
+       h += '</div>';
+     } else if (tab === 'pricing') {
+       h = `<h2>Pricing</h2><p class="small">Set the shelf price for each product. You cannot sell below the current wholesale cost.</p>
+-        <div class="stat"><span>🎯 Today's objective</span><b>${evaluateObjective(g).obj.text}</b></div>
++        ${objectiveRows(g)}
+         <div class="grid">`;
+       for (const pid in PRODUCTS) {
+         const p = PRODUCTS[pid];
+@@ -131,7 +261,15 @@ export default class TerminalUI {
+         ${g.state.staff.restocker ? '<div class="badge">Hired</div>' : `<button class="btn" data-hire="restocker" ${g.state.cash < WAGE_RESTOCKER ? 'disabled' : ''}>Hire</button>`}</div>`;
+       h += `<div class="tile"><h3>💁 Cashier</h3><div class="small">Auto-scans & checks out customers.</div><div>Wage ${money(WAGE_CASHIER)}/day</div>
+         ${g.state.staff.cashier ? '<div class="badge">Hired</div>' : `<button class="btn" data-hire="cashier" ${g.state.cash < WAGE_CASHIER ? 'disabled' : ''}>Hire</button>`}</div>`;
++      h += `<div class="tile"><h3>🛡 Security guard</h3><div class="small">Deters shoplifters and stops most who try to run.</div><div>Wage ${money(WAGE_GUARD)}/day</div>
++        ${g.state.staff.guard ? '<div class="badge">Hired</div>' : `<button class="btn" data-hire="guard" ${g.state.cash < WAGE_GUARD ? 'disabled' : ''}>Hire</button>`}</div>`;
++      h += `<div class="tile"><h3>📹 Security cameras</h3><div class="small">Warn you the moment a shoplifter takes an item and deter some thieves.</div><div>One-off ${money(CAMERA_COST)}</div>
++        ${g.state.cameras ? '<div class="badge">Installed</div>' : `<button class="btn" data-cameras="1" ${g.state.cash < CAMERA_COST ? 'disabled' : ''}>Install</button>`}</div>`;
++      h += `<div class="tile"><h3>🧹 Janitor</h3><div class="small">Mops up spills on its own, oldest first.</div><div>Wage ${money(WAGE_JANITOR)}/day</div>
++        ${g.state.staff.janitor ? '<div class="badge">Hired</div>' : `<button class="btn" data-hire="janitor" ${g.state.cash < WAGE_JANITOR ? 'disabled' : ''}>Hire</button>`}</div>`;
+       h += '</div>';
++    } else if (tab === 'supply') {
++      h = supplyTab(g);
+     } else if (tab === 'custom') {
+       h = `<h2>Store Customization</h2><label>Store sign name</label>
+         <input type="text" id="nameInput" maxlength="14" value="${g.state.storeName.replace(/"/g, '&quot;')}">
+@@ -232,6 +370,42 @@ export default class TerminalUI {
+           this.render();
+         })
+     );
++    el.tabContent.querySelectorAll('[data-supply]').forEach(
++      (b) =>
++        (b.onclick = () => {
++          const [action, arg] = b.dataset.supply.split(':');
++          if (action === 'store') {
++            const n = storeBoxes(g);
++            g.ui.toast(n ? `Stored ${n} units in the back room` : 'Nothing to store');
++          } else if (action === 'fill') {
++            const n = restockFromBackroom(g);
++            g.ui.toast(
++              n ? `Refilled shelves with ${n} units` : 'Shelves are full or the back room is empty'
++            );
++          } else if (action === 'farm') {
++            buyFarm(g);
++          } else if (action === 'trip') {
++            const pid = this.tripPid || Object.keys(PRODUCTS)[0];
++            startTrip(g, pid, Number(arg));
++          }
++          g.save?.();
++          this.render();
++        })
++    );
++    const tripSelect = el.tabContent.querySelector('#tripProduct');
++    if (tripSelect) {
++      tripSelect.onchange = () => {
++        this.tripPid = tripSelect.value;
++        this.render();
++      };
++    }
++    el.tabContent.querySelectorAll('[data-cameras]').forEach(
++      (b) =>
++        (b.onclick = () => {
++          buyCameras(g);
++          this.render();
++        })
++    );
+     el.tabContent.querySelectorAll('[data-hire]').forEach(
+       (b) =>
+         (b.onclick = () => {
+diff --git a/src/utils/textures.js b/src/utils/textures.js
+index 3191e59..aec46f3 100644
+--- a/src/utils/textures.js
++++ b/src/utils/textures.js
+@@ -98,6 +98,35 @@ export function signTexture(name) {
+   );
+ }
+ 
++export function bubbleTexture(text) {
++  return makeCanvas(
++    (x, w, h) => {
++      x.font = 'bold 34px Arial';
++      const width = Math.min(w - 16, x.measureText(text).width + 36);
++      const left = (w - width) / 2;
++      x.fillStyle = '#ffffff';
++      x.strokeStyle = '#2b3a42';
++      x.lineWidth = 4;
++      x.beginPath();
++      x.roundRect(left, 8, width, h - 36, 18);
++      x.fill();
++      x.stroke();
++      x.beginPath(); // tail
++      x.moveTo(w / 2 - 10, h - 28);
++      x.lineTo(w / 2, h - 6);
++      x.lineTo(w / 2 + 10, h - 28);
++      x.closePath();
++      x.fill();
++      x.fillStyle = '#2b3a42';
++      x.textAlign = 'center';
++      x.textBaseline = 'middle';
++      x.fillText(text, w / 2, (h - 28) / 2 + 8, width - 24);
++    },
++    256,
++    96
++  );
++}
++
+ export function emojiTexture(emoji) {
+   return makeCanvas(
+     (x) => {
+diff --git a/src/world/FixtureFactory.js b/src/world/FixtureFactory.js
+index 1562dc8..950ebe1 100644
+--- a/src/world/FixtureFactory.js
++++ b/src/world/FixtureFactory.js
+@@ -66,6 +66,49 @@ export function createFixtureMesh(fixture) {
+     );
+     board.position.set(0, 2.2, 0.08);
+     g.add(board);
++  } else if (fixture.type === 'lamp') {
++    const base = boxMesh(0.4, 0.06, 0.4, 0x3a3a3a);
++    base.position.y = 0.03;
++    addShadow(base);
++    g.add(base);
++    const pole = boxMesh(0.06, 1.5, 0.06, 0x3a3a3a);
++    pole.position.y = 0.78;
++    g.add(pole);
++    const shade = new THREE.Mesh(
++      new THREE.CylinderGeometry(0.2, 0.32, 0.4, 12),
++      new THREE.MeshStandardMaterial({
++        color: 0xf6d98a,
++        emissive: 0xf0c25a,
++        emissiveIntensity: 0.6
++      })
++    );
++    shade.position.y = 1.7;
++    g.add(shade);
++  } else if (fixture.type === 'rug') {
++    const rug = boxMesh(item.width, 0.04, item.depth, 0xb5483b);
++    rug.position.y = 0.02;
++    rug.receiveShadow = true;
++    g.add(rug);
++    const trim = boxMesh(item.width - 0.35, 0.05, item.depth - 0.35, 0xe8c36a);
++    trim.position.y = 0.025;
++    g.add(trim);
++  } else if (fixture.type === 'painting') {
++    const leg1 = boxMesh(0.06, 1.5, 0.06, 0x6b4a2b);
++    leg1.position.set(-0.45, 0.75, 0);
++    g.add(leg1);
++    const leg2 = leg1.clone();
++    leg2.position.x = 0.45;
++    g.add(leg2);
++    const frame = boxMesh(1.1, 0.8, 0.06, 0x6b4a2b);
++    frame.position.y = 1.35;
++    addShadow(frame);
++    g.add(frame);
++    const art = new THREE.Mesh(
++      new THREE.PlaneGeometry(0.96, 0.66),
++      new THREE.MeshBasicMaterial({ color: 0x4aa3c7 })
++    );
++    art.position.set(0, 1.35, 0.04);
++    g.add(art);
+   } else if (fixture.type === 'storage') {
+     // Floor marker (visual only)
+     const marker = new THREE.Mesh(
+diff --git a/tests/demand.test.js b/tests/demand.test.js
+new file mode 100644
+index 0000000..67bf5be
+--- /dev/null
++++ b/tests/demand.test.js
+@@ -0,0 +1,82 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {
++  availableProducts,
++  buildShoppingList,
++  recordMissed,
++  topMissed,
++  missedTotal
++} from '../src/systems/Demand.js';
++import { PRODUCTS } from '../src/data/products.js';
++import { objectiveFor, sideObjectivesFor, evaluateObjective } from '../src/systems/Objectives.js';
++import { customerReviews } from '../src/systems/Reviews.js';
++
++test('shopping lists only use unlocked products and never repeat', () => {
++  const state = { licenses: [] };
++  const open = availableProducts(state);
++  assert.ok(open.every((pid) => !PRODUCTS[pid].license));
++  for (let i = 0; i < 40; i++) {
++    const list = buildShoppingList(state, 6, 'dairy');
++    assert.equal(new Set(list).size, list.length);
++    assert.ok(list.every((pid) => open.includes(pid)));
++    assert.ok(list.length <= 6);
++  }
++});
++
++test('the preferred category supplies the first item when it has stock lines', () => {
++  const list = buildShoppingList({ licenses: [] }, 3, 'dairy', () => 0);
++  assert.equal(PRODUCTS[list[0]].category, 'dairy');
++});
++
++test('missed demand is counted per product and ranked', () => {
++  const stats = {};
++  recordMissed(stats, 'milk');
++  recordMissed(stats, 'milk');
++  recordMissed(stats, 'bread');
++  recordMissed(stats, 'not-a-product');
++  assert.equal(missedTotal(stats), 3);
++  const top = topMissed(stats, 2);
++  assert.deepEqual(
++    top.map((m) => [m.pid, m.count]),
++    [
++      ['milk', 2],
++      ['bread', 1]
++    ]
++  );
++});
++
++test('every day has three distinct goals', () => {
++  for (let day = 1; day <= 40; day++) {
++    const main = objectiveFor(day);
++    const sides = sideObjectivesFor(day);
++    const metrics = [main.metric, ...sides.map((o) => o.metric)];
++    assert.equal(new Set(metrics).size, 3, `day ${day} repeats a metric`);
++    assert.ok(sides.every((o) => o.target >= 1));
++  }
++});
++
++test('side goals pay a smaller bonus and add to the total', () => {
++  const day = 3;
++  const stats = { happy: 0, revenue: 0, recycle: 0, tips: 0 };
++  const game = { state: { day }, runtime: { stats } };
++  assert.equal(evaluateObjective(game).bonus, 0);
++  const main = objectiveFor(day);
++  stats[main.metric] = main.metric === 'recycle' ? main.target * 0.5 : main.target;
++  const mainOnly = evaluateObjective(game);
++  assert.ok(mainOnly.met && mainOnly.bonus > 0);
++  for (const side of sideObjectivesFor(day)) {
++    stats[side.metric] = side.metric === 'recycle' ? side.target * 0.5 : side.target;
++  }
++  const all = evaluateObjective(game);
++  assert.ok(all.extras.every((x) => x.met));
++  assert.ok(all.bonus > mainOnly.bonus);
++  assert.ok(all.extras[0].bonus < mainOnly.bonus);
++});
++
++test('reviews mention thefts and out-of-stock lists', () => {
++  const texts = customerReviews({ day: 2, happy: 1, thefts: 1, missedItems: 4 }).map((r) => r.text);
++  assert.ok(texts.some((t) => /walked out/.test(t)));
++  assert.ok(texts.some((t) => /shopping list/.test(t)));
++  const calm = customerReviews({ day: 2, happy: 1 }).map((r) => r.text);
++  assert.ok(!calm.some((t) => /walked out|shopping list/.test(t)));
++});
+diff --git a/tests/features.test.js b/tests/features.test.js
+new file mode 100644
+index 0000000..854b07a
+--- /dev/null
++++ b/tests/features.test.js
+@@ -0,0 +1,348 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {
++  adjustLoyalty,
++  loyaltyValue,
++  loyaltyTier,
++  loyaltyMultiplier,
++  regularChance,
++  onLoyalHappy,
++  onLoyalAngry
++} from '../src/systems/Loyalty.js';
++import { decorPoints, decorMultiplier } from '../src/systems/Decor.js';
++import {
++  maybeSpill,
++  cleanSpill,
++  updateSpills,
++  dirtPenalty,
++  closeDayCleaning
++} from '../src/systems/Cleaning.js';
++import {
++  storageZones,
++  storageCapacity,
++  storeBoxes,
++  restockFromBackroom,
++  storageFree
++} from '../src/systems/Storage.js';
++import { buyFarm, deliverFarmProduce, farmProducts } from '../src/systems/Farm.js';
++import { wholesaleCost, retailCost, startTrip, updateTrip } from '../src/systems/Wholesale.js';
++import { bubbleLine } from '../src/systems/Bubbles.js';
++import { spawnRate } from '../src/systems/Reputation.js';
++import { operatingCost, wages, hire } from '../src/systems/EconomySystem.js';
++import { migrate, defaultState } from '../src/core/SaveSystem.js';
++import {
++  FARM_COST,
++  FARM_BOXES_PER_DAY,
++  STORAGE_PER_ZONE,
++  WHOLESALE_FEE,
++  WHOLESALE_SECONDS,
++  WHOLESALE_BREAKDOWN_DELAY,
++  MAX_SPILLS,
++  WAGE_JANITOR,
++  FARM_UPKEEP,
++  PRODUCTS
++} from '../src/data/products.js';
++
++function game(overrides = {}) {
++  const base = defaultState();
++  const g = {
++    state: { ...base, cash: 2000, day: 3, licenses: [], ...overrides.state },
++    runtime: {
++      stats: { revenue: 0, stockCost: 0, dirtySeconds: 0 },
++      shelves: [],
++      boxes: [],
++      spills: [],
++      carried: null
++    },
++    ui: { toast() {}, updateHUD() {} },
++    audio: { play() {} },
++    save() {}
++  };
++  return g;
++}
++
++// ---------------------------------------------------------------- loyalty
++test('loyalty rises with happy shoppers, falls with angry ones and is clamped', () => {
++  const g = game();
++  onLoyalHappy(g);
++  assert.ok(loyaltyValue(g.state) > 0);
++  adjustLoyalty(g, 1000);
++  assert.equal(loyaltyValue(g.state), 100);
++  adjustLoyalty(g, -1000);
++  assert.equal(loyaltyValue(g.state), 0);
++  onLoyalAngry(g);
++  assert.equal(loyaltyValue(g.state), 0, 'never below zero');
++});
++
++test('loyalty tiers, traffic bonus and regular share scale together', () => {
++  assert.equal(loyaltyTier(0).id, 'new');
++  assert.equal(loyaltyTier(30).id, 'regulars');
++  assert.equal(loyaltyTier(100).id, 'legend');
++  assert.equal(loyaltyMultiplier({ loyalty: 0 }), 1);
++  assert.ok(loyaltyMultiplier({ loyalty: 100 }) > loyaltyMultiplier({ loyalty: 50 }));
++  assert.equal(regularChance({}), 0);
++  assert.ok(regularChance({ loyalty: 100 }) > 0);
++});
++
++// ------------------------------------------------------------------ decor
++test('decor points count each type up to three times and are capped', () => {
++  const fx = (type, n) => Array.from({ length: n }, (_, i) => ({ id: `${type}${i}`, type }));
++  assert.equal(decorPoints({ fixtures: fx('plant', 1) }), 1);
++  assert.equal(decorPoints({ fixtures: fx('plant', 9) }), 3, 'only three plants count');
++  assert.equal(
++    decorPoints({ fixtures: [...fx('painting', 3), ...fx('lamp', 3), ...fx('rug', 3)] }),
++    10
++  );
++  assert.equal(decorPoints({ fixtures: fx('storage', 3) }), 0, 'storage is not decoration');
++  assert.ok(decorMultiplier({ fixtures: fx('painting', 2) }) > 1);
++});
++
++test('spawn rate combines reputation, loyalty and decor', () => {
++  const plain = game({ state: { reputation: 3 } });
++  const loved = game({
++    state: { reputation: 3, loyalty: 100, fixtures: [{ type: 'painting' }, { type: 'painting' }] }
++  });
++  assert.ok(spawnRate(loved) > spawnRate(plain));
++});
++
++// --------------------------------------------------------------- cleaning
++test('spills are capped, cleaned by hand and counted when stale', () => {
++  const g = game();
++  for (let i = 0; i < 20; i++) maybeSpill(g, i, i, () => 0);
++  assert.equal(g.runtime.spills.length, MAX_SPILLS);
++  assert.equal(
++    maybeSpill(g, 0, 0, () => 0.99),
++    null
++  );
++
++  const spill = g.runtime.spills[0];
++  assert.equal(cleanSpill(g, spill), true);
++  assert.equal(cleanSpill(g, spill), false, 'already clean');
++  assert.equal(g.runtime.stats.cleaned, 1);
++
++  updateSpills(g, 10);
++  assert.equal(g.runtime.stats.dirtySeconds, 0, 'fresh spills are not dirt yet');
++  updateSpills(g, 30);
++  assert.ok(g.runtime.stats.dirtySeconds > 0);
++});
++
++test('a janitor cleans the oldest spill on a timer', () => {
++  const g = game({ state: { staff: { janitor: true } } });
++  maybeSpill(g, 1, 1, () => 0);
++  g.runtime.spills[0].age = 50;
++  maybeSpill(g, 2, 2, () => 0);
++  const young = g.runtime.spills[1];
++  updateSpills(g, 7);
++  assert.deepEqual(g.runtime.spills, [young]);
++});
++
++test('dirt costs reputation at closing, capped, and overnight cleaning is not credited', () => {
++  assert.equal(dirtPenalty({ dirtySeconds: 0 }), 0);
++  assert.ok(dirtPenalty({ dirtySeconds: 100 }) > 0);
++  assert.equal(dirtPenalty({ dirtySeconds: 1e6 }), dirtPenalty({ dirtySeconds: 2e6 }));
++  const g = game({ state: { reputation: 3 } });
++  g.runtime.stats.dirtySeconds = 300;
++  maybeSpill(g, 1, 1, () => 0);
++  const lost = closeDayCleaning(g);
++  assert.ok(lost > 0 && g.state.reputation < 3);
++  assert.deepEqual(g.runtime.spills, []);
++  assert.equal(g.runtime.stats.cleaned || 0, 0);
++});
++
++test('janitor wage and farm upkeep are charged', () => {
++  const g = game({ state: { staff: { janitor: true }, farm: true, shelves: [] } });
++  assert.equal(wages(g), WAGE_JANITOR);
++  assert.ok(operatingCost(g) >= FARM_UPKEEP);
++  const h = game();
++  hire(h, 'janitor');
++  assert.equal(h.state.staff.janitor, true);
++});
++
++// ------------------------------------------------------------- back room
++const zone = (n) => Array.from({ length: n }, (_, i) => ({ id: `z${i}`, type: 'storage' }));
++
++test('capacity comes from placed storage zones, capped at three', () => {
++  assert.equal(storageCapacity({ fixtures: [] }), 0);
++  assert.equal(storageCapacity({ fixtures: zone(1) }), STORAGE_PER_ZONE);
++  assert.equal(storageZones({ fixtures: zone(9) }), 3);
++});
++
++test('loose boxes are stored up to the capacity; partial boxes stay on the floor', () => {
++  const g = game({ state: { fixtures: zone(1) } });
++  const removed = [];
++  const mk = (productId, qty, extra = {}) => ({
++    productId,
++    qty,
++    group: { children: [], userData: { interact: {} } },
++    ...extra
++  });
++  g.runtime.boxes = [mk('milk', 40), mk('bread', 40), mk('milk', 5, { trash: true })];
++  g.state.backroom = {};
++  const stored = storeBoxes(g, (_, b) => removed.push(b));
++  assert.equal(stored, STORAGE_PER_ZONE);
++  assert.equal(g.state.backroom.milk, 40);
++  assert.equal(g.state.backroom.bread, 20);
++  assert.equal(removed.length, 1, 'only the emptied milk box is removed');
++  assert.equal(storageFree(g.state), 0);
++  assert.equal(g.runtime.boxes[1].qty, 20, 'the rest of the bread box stays out');
++});
++
++test('shelves refill from the back room without exceeding capacity', () => {
++  const g = game({ state: { backroom: { milk: 30, bread: 5 } } });
++  g.runtime.shelves = [
++    { productId: 'milk', stock: 2, capacity: 12 },
++    { productId: 'milk', stock: 12, capacity: 12 },
++    { productId: 'bread', stock: 0, capacity: 12 }
++  ];
++  const moved = restockFromBackroom(g);
++  assert.equal(moved, 10 + 5);
++  assert.equal(g.runtime.shelves[0].stock, 12);
++  assert.equal(g.state.backroom.milk, 20);
++  assert.equal(g.state.backroom.bread, undefined, 'empty entries are dropped');
++});
++
++// ------------------------------------------------------------------- farm
++test('the farm is bought once and delivers once per day', () => {
++  const g = game();
++  assert.equal(
++    deliverFarmProduce(g, () => assert.fail('no farm yet')),
++    0
++  );
++  assert.equal(buyFarm(g), true);
++  assert.equal(g.state.cash, 2000 - FARM_COST);
++  assert.equal(buyFarm(g), false);
++
++  const delivered = [];
++  assert.equal(
++    deliverFarmProduce(
++      g,
++      (_, pid) => delivered.push(pid),
++      () => 0
++    ),
++    FARM_BOXES_PER_DAY
++  );
++  assert.equal(delivered.length, FARM_BOXES_PER_DAY);
++  assert.ok(delivered.every((pid) => farmProducts(g.state).includes(pid)));
++  assert.equal(
++    deliverFarmProduce(g, () => assert.fail('already delivered today')),
++    0
++  );
++  g.state.day++;
++  assert.equal(
++    deliverFarmProduce(g, () => {}),
++    FARM_BOXES_PER_DAY
++  );
++});
++
++test('the farm needs cash', () => {
++  const g = game({ state: { cash: 10 } });
++  assert.equal(buyFarm(g), false);
++  assert.equal(g.state.farm, false);
++});
++
++// -------------------------------------------------------------- wholesale
++test('a wholesale run is cheaper than retail boxes once past the fee', () => {
++  const g = game();
++  const pid = Object.keys(PRODUCTS)[0];
++  assert.ok(wholesaleCost(g.state, pid, 6) < retailCost(g.state, pid, 6));
++  assert.equal(
++    wholesaleCost(g.state, pid, 1),
++    Math.round((retailCost(g.state, pid, 1) * 0.7 + WHOLESALE_FEE) * 100) / 100
++  );
++});
++
++test('the van takes time, can break down, and delivers the boxes on arrival', () => {
++  const g = game();
++  const pid = 'milk';
++  assert.equal(startTrip(g, pid, 0), false);
++  assert.equal(startTrip(g, pid, 99), false);
++  const cash0 = g.state.cash;
++  assert.equal(
++    startTrip(g, pid, 4, () => 0.99),
++    true
++  );
++  assert.ok(g.state.cash < cash0);
++  assert.equal(g.runtime.stats.stockCost, cash0 - g.state.cash, 'cost feeds the day report');
++  assert.equal(startTrip(g, pid, 2), false, 'only one trip at a time');
++  assert.equal(g.state.trip.remaining, WHOLESALE_SECONDS);
++
++  const delivered = [];
++  assert.equal(
++    updateTrip(g, WHOLESALE_SECONDS - 1, (_, p) => delivered.push(p)),
++    false
++  );
++  assert.equal(
++    updateTrip(g, 2, (_, p) => delivered.push(p)),
++    true
++  );
++  assert.deepEqual(delivered, ['milk', 'milk', 'milk', 'milk']);
++  assert.equal(g.state.trip, null);
++
++  assert.equal(
++    startTrip(g, pid, 1, () => 0),
++    true
++  );
++  assert.equal(g.state.trip.remaining, WHOLESALE_SECONDS + WHOLESALE_BREAKDOWN_DELAY);
++  assert.equal(g.state.trip.delayed, true);
++});
++
++test('a trip cannot start without the cash', () => {
++  const g = game({ state: { cash: 5 } });
++  assert.equal(startTrip(g, 'milk', 6), false);
++  assert.equal(g.state.trip, null);
++});
++
++// ---------------------------------------------------------------- bubbles
++test('bubble lines exist for every kind and mention the missing product', () => {
++  for (const kind of ['missed', 'queue', 'happy', 'angry', 'regular', 'caught']) {
++    assert.ok(bubbleLine(kind, { name: 'Milk' }).length > 0, kind);
++  }
++  assert.match(
++    bubbleLine('missed', { name: 'Milk' }, () => 0),
++    /Milk/
++  );
++  assert.equal(bubbleLine('nope'), '');
++});
++
++// ------------------------------------------------------------------- save
++test('the new state survives a save round trip and bad data is cleaned', () => {
++  const base = defaultState();
++  const ok = migrate({
++    ...base,
++    loyalty: 42,
++    farm: true,
++    farmDay: 3,
++    backroom: { milk: 12, ghost: 5, bread: -3 },
++    trip: { pid: 'milk', boxes: 99, remaining: 12, delayed: true },
++    staff: { janitor: true }
++  });
++  assert.equal(ok.loyalty, 42);
++  assert.equal(ok.farm, true);
++  assert.deepEqual(ok.backroom, { milk: 12 });
++  assert.equal(ok.trip.boxes, 6, 'van capacity is enforced');
++  assert.equal(ok.staff.janitor, true);
++
++  const junk = migrate({ ...base, loyalty: 'x', trip: { pid: 'nope', boxes: 2 }, backroom: 7 });
++  assert.equal(junk.loyalty, 0);
++  assert.equal(junk.trip, null);
++  assert.deepEqual(junk.backroom, {});
++
++  const old = migrate({ ...base, loyalty: undefined, farm: undefined, trip: undefined });
++  assert.equal(old.farm, false);
++});
++
++test('new decoration fixtures load from a save', () => {
++  const base = defaultState();
++  const loaded = migrate({
++    ...base,
++    fixtures: [
++      { id: 'a', type: 'lamp', x: 2, z: 2, rot: 0 },
++      { id: 'b', type: 'rug', x: 4, z: 4, rot: 0 },
++      { id: 'c', type: 'painting', x: 6, z: 6, rot: 0 }
++    ]
++  });
++  assert.deepEqual(
++    loaded.fixtures.map((f) => f.type),
++    ['lamp', 'rug', 'painting']
++  );
++});
+diff --git a/tests/security.test.js b/tests/security.test.js
+new file mode 100644
+index 0000000..74c3108
+--- /dev/null
++++ b/tests/security.test.js
+@@ -0,0 +1,129 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {
++  thiefChance,
++  rollThief,
++  guardStops,
++  stolenValue,
++  recordEscape,
++  recordCatch,
++  buyCameras
++} from '../src/systems/Security.js';
++import { THIEF_MAX_CHANCE, CAMERA_COST, THIEF_BOUNTY } from '../src/data/products.js';
++import { wages, hire } from '../src/systems/EconomySystem.js';
++import { migrate, defaultState } from '../src/core/SaveSystem.js';
++
++function fakeGame(overrides = {}) {
++  return {
++    state: {
++      day: 1,
++      cash: 500,
++      lifetimeRevenue: 0,
++      reputation: 3,
++      sellPrices: { milk: 2, bread: 3 },
++      staff: { restocker: false, cashier: false, guard: false },
++      cameras: false,
++      ...overrides.state
++    },
++    runtime: {
++      stats: { revenue: 0 },
++      shelves: [
++        { productId: 'milk', stock: 3, capacity: 12 },
++        { productId: 'bread', stock: 12, capacity: 12 }
++      ]
++    },
++    ui: { toast() {}, updateHUD() {} },
++    audio: { play() {} },
++    save() {}
++  };
++}
++
++test('thief chance grows with the day and is capped', () => {
++  assert.ok(thiefChance(fakeGame({ state: { day: 5 } })) > thiefChance(fakeGame()));
++  assert.equal(thiefChance(fakeGame({ state: { day: 500 } })), THIEF_MAX_CHANCE);
++});
++
++test('guard and cameras both lower the thief chance', () => {
++  const base = thiefChance(fakeGame({ state: { day: 10 } }));
++  const guard = thiefChance(fakeGame({ state: { day: 10, staff: { guard: true } } }));
++  const both = thiefChance(fakeGame({ state: { day: 10, staff: { guard: true }, cameras: true } }));
++  assert.ok(guard < base);
++  assert.ok(both < guard);
++});
++
++test('rollThief and guardStops follow the injected random source', () => {
++  const g = fakeGame();
++  assert.equal(
++    rollThief(g, () => 0),
++    true
++  );
++  assert.equal(
++    rollThief(g, () => 0.99),
++    false
++  );
++  assert.equal(
++    guardStops(g, () => 0),
++    false,
++    'no guard, no catch'
++  );
++  g.state.staff.guard = true;
++  assert.equal(
++    guardStops(g, () => 0),
++    true
++  );
++  assert.equal(
++    guardStops(g, () => 0.99),
++    false
++  );
++});
++
++test('an escaped thief is logged and costs reputation', () => {
++  const g = fakeGame();
++  assert.equal(stolenValue(g, ['milk', 'bread']), 5);
++  recordEscape(g, ['milk', 'bread']);
++  assert.equal(g.runtime.stats.stolen, 5);
++  assert.equal(g.runtime.stats.thefts, 1);
++  assert.ok(g.state.reputation < 3);
++});
++
++test('a caught thief pays a bounty and the goods go back on the shelf', () => {
++  const g = fakeGame();
++  const returned = recordCatch(g, ['milk', 'bread']);
++  assert.equal(g.runtime.stats.caught, 1);
++  assert.equal(g.state.cash, 500 + THIEF_BOUNTY);
++  assert.equal(g.runtime.stats.revenue, THIEF_BOUNTY, 'bounty counts in revenue');
++  assert.equal(returned, 1, 'the full bread shelf cannot take another item');
++  assert.equal(g.runtime.shelves[0].stock, 4);
++});
++
++test('cameras are bought once and cost cash', () => {
++  const g = fakeGame();
++  assert.equal(buyCameras(g), true);
++  assert.equal(g.state.cash, 500 - CAMERA_COST);
++  assert.equal(buyCameras(g), false, 'second purchase is ignored');
++  const poor = fakeGame({ state: { cash: 10 } });
++  assert.equal(buyCameras(poor), false);
++  assert.equal(poor.state.cameras, false);
++});
++
++test('the guard is paid a daily wage and can be hired', () => {
++  const g = fakeGame();
++  assert.equal(wages(g), 0);
++  hire(g, 'guard');
++  assert.equal(g.state.staff.guard, true);
++  assert.ok(wages(g) > 0);
++  hire(g, 'astronaut');
++  assert.equal(g.state.staff.astronaut, undefined, 'unknown roles are ignored');
++});
++
++test('old saves load with no guard and no cameras; new fields survive', () => {
++  const base = defaultState();
++  const old = { ...base, staff: { restocker: true, cashier: false } };
++  delete old.cameras;
++  const migrated = migrate(old);
++  assert.equal(migrated.staff.guard, false);
++  assert.equal(migrated.cameras, false);
++  const saved = migrate({ ...base, staff: { guard: true }, cameras: true });
++  assert.equal(saved.staff.guard, true);
++  assert.equal(saved.cameras, true);
++});

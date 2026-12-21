@@ -21,7 +21,13 @@ import {
 } from '../data/build.js';
 import { rounded } from '../utils/math.js';
 import { ACHIEVEMENT_IDS } from '../systems/Achievements.js';
-import { snapshotSales } from '../systems/Sales.js';
+import { safeTodayStats } from '../systems/Analytics.js';
+import {
+  TARGET_COVER_DAYS,
+  sanitizeCoverDays,
+  snapshotMissed,
+  snapshotSales
+} from '../systems/Sales.js';
 
 function emptyOnlineOrders() {
   return { day: 0, nextId: 1, generated: false, available: [], active: null, history: [] };
@@ -72,12 +78,14 @@ export function defaultState() {
     onlineOrders: emptyOnlineOrders(),
     staff: { restocker: false, cashier: false },
     sensitivity: 0.0008,
+    coverDays: TARGET_COVER_DAYS,
     volume: 0.8,
     graphics: 'high',
     playerModel: 'male',
     viewMode: 'first',
     reputation: REPUTATION_START,
     clock: 0,
+    todayStats: {},
     lifetimeRevenue: 0,
     achievements: [],
     history: []
@@ -120,7 +128,8 @@ function safeHistory(saved) {
         queueWalkouts: Math.floor(safeNumber(r.queueWalkouts, 0, 0, 1e9)),
         emptyShelf: Math.floor(safeNumber(r.emptyShelf, 0, 0, 1e9)),
         overpriced: Math.floor(safeNumber(r.overpriced, 0, 0, 1e9)),
-        sales: snapshotSales(r.sales)
+        sales: snapshotSales(r.sales),
+        missed: snapshotMissed(r.missed)
       };
       if (Number.isFinite(r.net)) row.net = rounded(safeNumber(r.net, 0, -1e15, 1e15));
       if (Number.isFinite(r.wages)) row.wages = safeNumber(r.wages, 0, 0, 1e12);
@@ -300,6 +309,8 @@ export function migrate(data) {
       ? m.sensitivity
       : base.sensitivity;
   m.volume = safeNumber(m.volume, 0.8, 0, 1);
+  m.coverDays = sanitizeCoverDays(data.coverDays ?? base.coverDays);
+  m.todayStats = safeTodayStats(data.todayStats, m.day, m.clock);
   m.graphics = GRAPHICS_MODES.has(m.graphics) ? m.graphics : base.graphics;
   m.playerModel = m.playerModel === 'female' ? 'female' : 'male';
   m.viewMode = m.viewMode === 'second' ? 'shoulder' : m.viewMode;

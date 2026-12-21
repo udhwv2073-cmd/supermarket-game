@@ -1,4 +1,11 @@
-import { PRODUCTS, LICENSES, maxSpots, WAGE_RESTOCKER, WAGE_CASHIER } from '../data/products.js';
+import {
+  BOX_COST_MULTIPLIER,
+  LICENSES,
+  PRODUCTS,
+  WAGE_CASHIER,
+  WAGE_RESTOCKER,
+  maxSpots
+} from '../data/products.js';
 import { MAX_STORE_LEVEL } from '../data/build.js';
 import { money, rounded } from '../utils/math.js';
 import {
@@ -21,7 +28,16 @@ import {
 } from '../systems/Pricing.js';
 import { evaluateObjective } from '../systems/Objectives.js';
 import { buildAnalytics } from '../systems/Analytics.js';
-import { buildSalesReport, orderSuggestion } from '../systems/Sales.js';
+import {
+  COVER_STEP,
+  buildSalesReport,
+  coverDays,
+  incomingBoxUnits,
+  orderSuggestion,
+  restockPlan,
+  sanitizeCoverDays,
+  stockCoverHours
+} from '../systems/Sales.js';
 import { customerReviews, reviewAverage } from '../systems/Reviews.js';
 import { acceptOrder, cancelActiveOrder } from '../systems/OnlineOrders.js';
 import { renderOnlineTab } from './OnlineOrdersUI.js';
@@ -46,7 +62,18 @@ export default class TerminalUI {
 
     if (tab === 'stock') {
       const sales = buildSalesReport(g.state, g.runtime.stats);
-      h = `<h2>Wholesale boxes (delivered outside)</h2><p class="small">Prices change daily. ↓ green = cheap, ↑ red = expensive. One box = 4–8 items. Order hints use recent sales and 1.5 days of cover.</p><div class="grid">`;
+      const incoming = incomingBoxUnits(g.runtime);
+      const plan = restockPlan(g.state, sales, { incoming });
+      const cover = coverDays(g.state);
+      const canBuyPlan = plan.boxes > 0 && plan.total <= g.state.cash;
+      h = `<h2>Wholesale boxes (delivered outside)</h2>
+        <div class="stat"><span>🛒 Restock plan</span><b>${plan.boxes ? `${plan.boxes} box${plan.boxes === 1 ? '' : 'es'} · ${money(plan.total)}` : 'Nothing to order'}</b></div>
+        <div class="row"><button class="btn" data-buy-plan ${canBuyPlan ? '' : 'disabled'}>Order whole plan (${money(plan.total)})</button>
+          <span class="small">Cover</span>
+          <button class="btn alt" data-cover="-1" ${cover <= 1 ? 'disabled' : ''}>−</button>
+          <b>${cover}d</b>
+          <button class="btn alt" data-cover="1" ${cover >= 3 ? 'disabled' : ''}>+</button></div>
+        <p class="small">Prices change daily. ↓ green = cheap, ↑ red = expensive. One box = 4–8 items. Hints use recent demand and the cover target.</p><div class="grid">`;
       for (const pid in PRODUCTS) {
         const p = PRODUCTS[pid];
         if (p.license && !g.state.licenses.includes(p.license)) continue;
@@ -55,10 +82,18 @@ export default class TerminalUI {
         const cls = tr > 0 ? 'up' : tr < 0 ? 'down' : '';
         const arrow = tr > 0 ? '▲' : tr < 0 ? '▼' : '—';
         const sold = sales.products[pid];
-        const order = orderSuggestion(g.state, pid, sales);
+        const order = orderSuggestion(g.state, pid, sales, incoming[pid] || 0);
         const soldLine = sold.units
-          ? `<div class="small">Sold today ${sold.todayUnits} · last ${sales.days}d ${sold.units} units · ${money(sold.revenue)} (${sold.avgUnits.toFixed(1)}/day)</div>`
+          ? `<div class="small">Sold today ${sold.todayUnits}${sold.todayOnlineUnits ? ` (${sold.todayOnlineUnits} online)` : ''} · last ${sales.days}d ${sold.units} units · ${money(sold.revenue)} (${sold.avgUnits.toFixed(1)}/day)</div>`
           : '<div class="small">No sales recorded yet</div>';
+        const hours = stockCoverHours(order.stock, sold.avgDemand);
+        const hoursLine =
+          hours === null
+            ? ''
+            : `<div class="small">Runs out in ~${hours.toFixed(1)}h of play</div>`;
+        const incomingLine = incoming[pid]
+          ? `<div class="small">📦 ${incoming[pid]} units waiting in a box outside</div>`
+          : '';
         let hint = `Stock ${order.stock}/${order.capacity} · no order needed`;
         if (!order.capacity) hint = 'No shelf — add one in Build';
         else if (order.boxes)
@@ -66,8 +101,10 @@ export default class TerminalUI {
         h += `<div class="tile"><h3>${p.name}</h3><div>Wholesale: <span class="price">${money(price)}</span> <span class="${cls}">${arrow}</span></div>
           <div class="small">Sells for ${money(currentSellPrice(g, pid))} (margin ${money(margin(g, pid))})</div>
           ${soldLine}
+          ${hoursLine}
+          ${incomingLine}
           <div class="small">${hint}</div>
-          <button class="btn" data-buy="${pid}" style="margin-top:8px">Order box (${money(rounded(price * 6))})</button></div>`;
+          <button class="btn" data-buy="${pid}" style="margin-top:8px">Order box (${money(rounded(price * BOX_COST_MULTIPLIER))})</button></div>`;
       }
       h += '</div>';
     } else if (tab === 'online') {
@@ -208,6 +245,28 @@ export default class TerminalUI {
       (b) =>
         (b.onclick = () => {
           orderBox(g, b.dataset.buy);
+          this.render();
+        })
+    );
+    el.tabContent.querySelectorAll('[data-buy-plan]').forEach(
+      (b) =>
+        (b.onclick = () => {
+          const report = buildSalesReport(g.state, g.runtime.stats);
+          const plan = restockPlan(g.state, report, {
+            incoming: incomingBoxUnits(g.runtime)
+          });
+          if (!plan.boxes || plan.total > g.state.cash) return;
+          for (const item of plan.items) orderBox(g, item.pid, item.boxes);
+          this.render();
+        })
+    );
+    el.tabContent.querySelectorAll('[data-cover]').forEach(
+      (b) =>
+        (b.onclick = () => {
+          g.state.coverDays = sanitizeCoverDays(
+            coverDays(g.state) + Number(b.dataset.cover) * COVER_STEP
+          );
+          g.save();
           this.render();
         })
     );

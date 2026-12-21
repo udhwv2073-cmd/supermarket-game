@@ -90,7 +90,8 @@ test('save and load keep tips, review counters and product sales', () => {
       queueWalkouts: 1,
       emptyShelf: 1,
       overpriced: 3,
-      sales: { milk: { units: 2, revenue: 6 } },
+      sales: { milk: { units: 2, revenue: 6, onlineUnits: 1, onlineRevenue: 3 } },
+      missed: { milk: 2 },
       net: 120
     };
     state.history = [row];
@@ -104,13 +105,55 @@ test('save and load keep tips, review counters and product sales', () => {
     assert.equal(saved.queueWalkouts, 1);
     assert.equal(saved.emptyShelf, 1);
     assert.equal(saved.overpriced, 3);
-    assert.deepEqual(saved.sales, { milk: { units: 2, revenue: 6 } });
+    assert.deepEqual(saved.sales, {
+      milk: { units: 2, revenue: 6, onlineUnits: 1, onlineRevenue: 3 }
+    });
+    assert.deepEqual(saved.missed, { milk: 2 });
     // Same counters, same stars and texts: the review history survives reload.
     assert.deepEqual(customerReviews(saved), customerReviews(row));
   } finally {
     if (original === undefined) delete globalThis.localStorage;
     else globalThis.localStorage = original;
   }
+});
+
+test('migrate keeps a valid cover target and clamps the rest', () => {
+  const s = defaultState();
+  assert.equal(s.coverDays, 1.5);
+  s.coverDays = 2.5;
+  assert.equal(migrate(s).coverDays, 2.5);
+  s.coverDays = 9;
+  assert.equal(migrate(s).coverDays, 3);
+  s.coverDays = 'x';
+  assert.equal(migrate(s).coverDays, 1.5);
+});
+
+test('migrate keeps today counters only for the loaded day', () => {
+  const state = defaultState();
+  state.day = 3;
+  state.clock = 210;
+  state.todayStats = {
+    day: 3,
+    revenue: 42.5,
+    happy: 4,
+    sales: { milk: { units: 2, revenue: 6 } },
+    missed: { milk: 3, bogus: 9 },
+    priceRejections: { bread: 2, bogus: 4 }
+  };
+
+  const kept = migrate(state);
+  assert.equal(kept.todayStats.day, 3);
+  assert.equal(kept.todayStats.revenue, 42.5);
+  assert.equal(kept.todayStats.happy, 4);
+  assert.deepEqual(kept.todayStats.sales, { milk: { units: 2, revenue: 6 } });
+  assert.deepEqual(kept.todayStats.missed, { milk: 3 });
+  assert.deepEqual(kept.todayStats.priceRejections, { bread: 2 });
+
+  state.todayStats.day = 2;
+  assert.deepEqual(migrate(state).todayStats, {});
+  state.todayStats.day = 3;
+  state.clock = 0;
+  assert.deepEqual(migrate(state).todayStats, {});
 });
 
 test('debounced save coalesces bursts into one write', async () => {

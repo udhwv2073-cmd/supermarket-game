@@ -35,7 +35,14 @@ import { spawnDelivery } from '../systems/DeliverySystem.js';
 import { fluctuatePrices, wages, operatingCost } from '../systems/EconomySystem.js';
 import { spawnRate } from '../systems/Reputation.js';
 import { evaluateObjective } from '../systems/Objectives.js';
-import { dayRecord } from '../systems/Analytics.js';
+import {
+  dayAlreadyClosed,
+  dayRecord,
+  missedTotal,
+  safeTodayStats,
+  snapshotTodayStats,
+  topSellers
+} from '../systems/Analytics.js';
 import { checkAchievements } from '../systems/Achievements.js';
 import { customerReviews } from '../systems/Reviews.js';
 import { WebGLGuard, WEBGL_LOST } from './WebGLGuard.js';
@@ -44,6 +51,26 @@ import BusinessSystem from '../systems/BusinessSystem.js';
 import ShopActivities from '../systems/ShopActivities.js';
 import { createFixtureMesh } from '../world/FixtureFactory.js';
 import { closeOnlineDay, ensureOnlineDay, updateOnlineOrders } from '../systems/OnlineOrders.js';
+
+// One fresh set of day counters. Live gameplay and a new day both start here.
+function emptyStats() {
+  return {
+    revenue: 0,
+    tips: 0,
+    stockCost: 0,
+    happy: 0,
+    angry: 0,
+    recycle: 0,
+    buildCost: 0,
+    overpriced: 0,
+    walkouts: 0,
+    queueWalkouts: 0,
+    emptyShelf: 0,
+    priceRejections: {},
+    sales: {},
+    missed: {}
+  };
+}
 
 export default class Game {
   constructor(webglGuard = new WebGLGuard()) {
@@ -81,23 +108,10 @@ export default class Game {
     this.scene.add(this.camera);
 
     this.state = loadGame() || defaultState();
+    const restored = safeTodayStats(this.state.todayStats, this.state.day, this.state.clock);
     this.runtime = {
       elapsed: this.state.clock || 0,
-      stats: {
-        revenue: 0,
-        tips: 0,
-        stockCost: 0,
-        happy: 0,
-        angry: 0,
-        recycle: 0,
-        buildCost: 0,
-        overpriced: 0,
-        walkouts: 0,
-        queueWalkouts: 0,
-        emptyShelf: 0,
-        priceRejections: {},
-        sales: {}
-      },
+      stats: Object.keys(restored).length ? snapshotTodayStats(restored) : emptyStats(),
       shelves: [],
       fixtures: [],
       boxes: [],
@@ -404,6 +418,10 @@ export default class Game {
 
   writeSave() {
     this.syncShelfData();
+    this.state.todayStats =
+      this.state.clock > 0
+        ? { day: this.state.day, ...snapshotTodayStats(this.runtime.stats) }
+        : {};
     return saveGame(this.state);
   }
 
@@ -430,6 +448,31 @@ export default class Game {
     if (this.mode === 'summary') return;
     this.setMode('summary');
     this.input.exitLock();
+    // Loading a save written after closing resumes at the end of the same day.
+    // Its row is already in history, so show that instead of recording it twice.
+    if (dayAlreadyClosed(this.state.history, this.state.day, this.state.clock)) {
+      const saved = this.state.history[this.state.history.length - 1];
+      this.ui.summary.render({
+        day: saved.day,
+        revenue: saved.revenue,
+        stockCost: saved.stockCost || 0,
+        wages: saved.wages || 0,
+        upkeep: saved.upkeep || 0,
+        recycle: saved.recycle || 0,
+        bonus: saved.bonus || 0,
+        objective: null,
+        net: saved.net || 0,
+        happy: saved.happy || 0,
+        angry: saved.angry || 0,
+        cash: this.state.cash,
+        tips: saved.tips || 0,
+        reviews: customerReviews(saved),
+        achievements: [],
+        bestSellers: topSellers(saved.sales),
+        missed: missedTotal(saved.missed)
+      });
+      return;
+    }
     const wage = wages(this);
     const upkeep = operatingCost(this);
     const st = this.runtime.stats;
@@ -437,7 +480,7 @@ export default class Game {
     const { obj, progress, met, bonus } = evaluateObjective(this);
     this.state.cash = rounded(this.state.cash - wage - upkeep + bonus);
     const net = rounded(st.revenue + st.recycle + bonus - st.stockCost - wage - upkeep);
-    const record = dayRecord(this.state, st, { net });
+    const record = dayRecord(this.state, st, { net, wages: wage, upkeep, bonus });
     const reviews = customerReviews(record);
     if (!Array.isArray(this.state.history)) this.state.history = [];
     this.state.history.push(record);
@@ -461,7 +504,9 @@ export default class Game {
       cash: this.state.cash,
       tips: st.tips || 0,
       reviews,
-      achievements: earned
+      achievements: earned,
+      bestSellers: topSellers(record.sales),
+      missed: missedTotal(record.missed)
     });
     this.save(false, true);
     this.announceAchievements(earned);
@@ -471,21 +516,8 @@ export default class Game {
     this.state.day++;
     this.runtime.elapsed = 0;
     this.state.clock = 0;
-    this.runtime.stats = {
-      revenue: 0,
-      tips: 0,
-      stockCost: 0,
-      happy: 0,
-      angry: 0,
-      recycle: 0,
-      buildCost: 0,
-      overpriced: 0,
-      walkouts: 0,
-      queueWalkouts: 0,
-      emptyShelf: 0,
-      priceRejections: {},
-      sales: {}
-    };
+    this.state.todayStats = {};
+    this.runtime.stats = emptyStats();
     clearCustomers(this);
     resetStaffTimers();
     fluctuatePrices(this);

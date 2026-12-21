@@ -125,7 +125,9 @@ test('completing an online order adds its units to the product ledger', () => {
   assert.equal(Object.keys(sales).length, order.items.length);
   for (const item of order.items) {
     assert.equal(sales[item.productId].units, item.qty);
+    assert.equal(sales[item.productId].onlineUnits, item.qty);
     assert.ok(sales[item.productId].revenue > 0);
+    assert.ok(sales[item.productId].onlineRevenue > 0);
   }
 });
 

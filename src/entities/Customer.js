@@ -9,7 +9,7 @@ import {
   addPriceRejections
 } from '../systems/Pricing.js';
 import { onHappyCustomer, onAngryCustomer } from '../systems/Reputation.js';
-import { recordBasketSale } from '../systems/Sales.js';
+import { noteMissedDemand, recordBasketSale, stockoutProducts } from '../systems/Sales.js';
 import { cloneCharacter, loadModel } from '../utils/AssetLoader.js';
 import { refreshShelfVisual } from '../world/ShelfFactory.js';
 import {
@@ -309,6 +309,9 @@ export function affordableShelves(game, shelves, type) {
 // shopper accepts, or give up when the store has nothing they will pay for.
 function browseForItem(game, c) {
   const stats = game.runtime.stats;
+  // A shopper who finds a sold-out shelf is unmet demand. Count it once per
+  // product per visit; it feeds the order suggestion, not the pricing tab.
+  noteMissedDemand(stats, stockoutProducts(game.runtime.shelves), c);
   const stocked = game.runtime.shelves.filter((s) => s.stock > 0);
   const affordable = affordableShelves(game, stocked, c.type);
 

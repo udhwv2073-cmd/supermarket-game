@@ -295,7 +295,8 @@ export function completeActiveOrder(game) {
   game.runtime.stats.revenue = rounded((game.runtime.stats.revenue || 0) + total);
   recordBasketSale(
     game,
-    order.items.flatMap((item) => Array.from({ length: whole(item.qty) }, () => item.productId))
+    order.items.flatMap((item) => Array.from({ length: whole(item.qty) }, () => item.productId)),
+    'online'
   );
   addHistory(game, order, 'completed', total);
   orders.active = null;

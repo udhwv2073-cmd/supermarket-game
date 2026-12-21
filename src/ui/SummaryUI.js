@@ -1,3 +1,4 @@
+import { PRODUCTS } from '../data/products.js';
 import { money } from '../utils/math.js';
 
 export default class SummaryUI {
@@ -32,6 +33,14 @@ export default class SummaryUI {
     const achievementsHtml = data.achievements?.length
       ? `<div class="stat" style="border-color:#f5c518"><span>🏆 New achievements</span><b>${data.achievements.map((a) => `${a.icon} ${a.name}`).join(' · ')}</b></div>`
       : '';
+    const bestHtml = data.bestSellers?.length
+      ? `<div class="stat"><span>🏆 Best sellers</span><b>${data.bestSellers
+          .map((row) => `${PRODUCTS[row.pid].name} ×${row.units}`)
+          .join(' · ')}</b></div>`
+      : '';
+    const missedHtml = data.missed
+      ? `<div class="stat"><span>🕳 Sold-out visits</span><b>${data.missed}</b></div>`
+      : '';
     const reviewsHtml = data.reviews?.length
       ? `<div class="reviews">
         <div class="small" style="margin-bottom:4px">💬 Customer reviews</div>
@@ -60,6 +69,8 @@ export default class SummaryUI {
       ${achievementsHtml}
       <div class="stat"><span>😊 Happy Customers</span><b>${data.happy}</b></div>
       <div class="stat"><span>😠 Angry Customers</span><b>${data.angry}</b></div>
+      ${bestHtml}
+      ${missedHtml}
       <div class="stat"><span>💵 Cash on hand</span><b class="money">${money(data.cash)}</b></div>
       ${reviewsHtml}`;
     this.ui.show('summary');

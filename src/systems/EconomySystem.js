@@ -13,20 +13,23 @@ import { rand, rounded } from '../utils/math.js';
 import { createShelfMesh } from '../world/ShelfFactory.js';
 import { spawnOneBox } from './DeliverySystem.js';
 
-export function orderBox(game, pid) {
-  const cost = rounded(game.state.prices[pid] * BOX_COST_MULTIPLIER);
+export function orderBox(game, pid, boxes = 1) {
+  if (!PRODUCTS[pid]) return false;
+  const count = Math.max(1, Math.floor(Number(boxes) || 1));
+  const cost = rounded(game.state.prices[pid] * BOX_COST_MULTIPLIER * count);
   if (game.state.cash < cost) {
     game.ui.toast('Not enough cash');
     game.audio.play('error');
-    return;
+    return false;
   }
   game.state.cash = rounded(game.state.cash - cost);
-  game.runtime.stats.stockCost += cost;
-  spawnOneBox(game, pid);
+  game.runtime.stats.stockCost = rounded((game.runtime.stats.stockCost || 0) + cost);
+  for (let i = 0; i < count; i += 1) spawnOneBox(game, pid);
   game.audio.play('cash');
-  game.ui.toast(`Ordered ${PRODUCTS[pid].name} box`);
+  game.ui.toast(`Ordered ${count} × ${PRODUCTS[pid].name} box${count === 1 ? '' : 'es'}`);
   game.ui.updateHUD();
   game.save();
+  return true;
 }
 
 export function buyLicense(game, id) {
